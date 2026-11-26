@@ -655,13 +655,6 @@ textarea.form-control { min-height: 75px; resize: vertical; }
 .polygon-legend > strong { color: #35513b; }
 .polygon-legend > span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
 .polygon-swatch { width: 12px; height: 12px; display: inline-block; border: 1px solid #829889; border-radius: 3px; }
-.polygon-swatch.no-records { background: #b8c7d1; }
-.polygon-swatch.low { background: #C5D18E; }
-.polygon-swatch.very-low { background: #b8c7d1; }
-.polygon-swatch.medium { background: #D1CF56; }
-.polygon-swatch.high { background: #72D12B; }
-.polygon-swatch.Ultra { background: #004D01; }
-.polygon-swatch.very-high { background: #00A603; }
 .polygon-swatch.selected { border-color: #582c83; background: #a855f7; }
 .biodiversity-map-data-warning { display: flex; align-items: flex-start; gap: 8px; padding: 10px 12px; border: 1px solid #efdfbd; border-radius: 9px; background: #fffcf5; color: #876a38; font-size: 10px; line-height: 1.5; }
 .biodiversity-map-data-warning svg { flex: 0 0 auto; margin-top: 1px; }

@@ -1,4 +1,4 @@
-import { AlertCircle, Filter, Leaf, MapPin, RefreshCw, Search, X } from 'lucide-react';
+import { AlertCircle, EyeOff, Filter, Leaf, MapPin, RefreshCw, Search, X } from 'lucide-react';
 import { GROUP_LABELS } from '../utils/mapLocations';
 
 export default function MapFilters({
@@ -11,6 +11,7 @@ export default function MapFilters({
   locationCount,
   speciesCount,
   unmappedCount,
+  hiddenPolygonCount,
   loading,
   onSearchChange,
   onEstateChange,
@@ -47,9 +48,10 @@ export default function MapFilters({
       </button>
     </div>
     <div className="biodiversity-map-stat-row">
-      <div><MapPin size={16} /><span>Estate polygons</span><strong>{locationCount.toLocaleString()}</strong></div>
+      <div><MapPin size={16} /><span>Estates with species</span><strong>{locationCount.toLocaleString()}</strong></div>
       <div><Leaf size={16} /><span>Distinct species in estates</span><strong>{speciesCount.toLocaleString()}</strong></div>
       <div className={unmappedCount ? 'has-unmapped' : ''}><AlertCircle size={16} /><span>Records without polygon match</span><strong>{unmappedCount.toLocaleString()}</strong></div>
+      {hiddenPolygonCount > 0 && <div><EyeOff size={16} /><span>Zero-species polygons hidden</span><strong>{hiddenPolygonCount.toLocaleString()}</strong></div>}
     </div>
   </section>;
 }

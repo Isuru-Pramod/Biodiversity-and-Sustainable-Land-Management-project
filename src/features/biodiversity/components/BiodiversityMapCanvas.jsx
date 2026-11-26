@@ -24,14 +24,41 @@ function FitPolygonBounds({ estateFeatures, districtFeatures }) {
   return null;
 }
 
-function speciesFill(speciesCount) {
-  if (speciesCount === 0) return '#b8c7d1';
-  if (speciesCount <= 50) return '#C5D18E';
-  if (speciesCount <= 100) return '#D1CF56';
-  if (speciesCount <= 150) return '#72D12B';
-  if (speciesCount <= 200) return '#00A603';
-  if (speciesCount <= 300) return '#004D01';
-  return '#087f73';
+const SPECIES_COLOR_RAMP = ['#edf8e9', '#bae4b3', '#74c476', '#31a354', '#006d2c'];
+
+// Quantile breaks adapt to the currently visible estates, including taxonomic-group filters.
+function createSpeciesColorScale(locations) {
+  const counts = locations
+    .map(location => location.species.length)
+    .filter(count => count > 0)
+    .sort((left, right) => left - right);
+
+  if (!counts.length) return { classes: [], colorFor: () => SPECIES_COLOR_RAMP[0] };
+
+  const quantileBreaks = [0.2, 0.4, 0.6, 0.8]
+    .map(quantile => counts[Math.ceil(quantile * counts.length) - 1]);
+  quantileBreaks.push(counts[counts.length - 1]);
+  const upperBounds = [...new Set(quantileBreaks)].sort((left, right) => left - right);
+
+  const classes = upperBounds.map((upperBound, index) => {
+    const colorIndex = upperBounds.length === 1
+      ? Math.floor(SPECIES_COLOR_RAMP.length / 2)
+      : Math.round(index * (SPECIES_COLOR_RAMP.length - 1) / (upperBounds.length - 1));
+    const lowerBound = index === 0 ? 1 : upperBounds[index - 1] + 1;
+    return {
+      label: lowerBound === upperBound ? `${upperBound}` : `${lowerBound}–${upperBound}`,
+      color: SPECIES_COLOR_RAMP[colorIndex],
+      upperBound,
+    };
+  });
+
+  return {
+    classes,
+    colorFor: count => {
+      const classIndex = upperBounds.findIndex(upperBound => count <= upperBound);
+      return classes[classIndex < 0 ? classes.length - 1 : classIndex].color;
+    },
+  };
 }
 
 function EstateTooltip(feature, layer, onSelectLocation, selectedLocationIdRef) {
@@ -53,6 +80,7 @@ function EstateTooltip(feature, layer, onSelectLocation, selectedLocationIdRef) 
 export default function BiodiversityMapCanvas({
   locations,
   districtFeatures,
+  boundaryFeatureCount,
   selectedLocationId,
   onSelectLocation,
   loading,
@@ -64,6 +92,7 @@ export default function BiodiversityMapCanvas({
   const selectedLocationIdRef = useRef(selectedLocationId);
   selectedLocationIdRef.current = selectedLocationId;
   const locationById = useMemo(() => new Map(locations.map(location => [location.id, location])), [locations]);
+  const speciesColorScale = useMemo(() => createSpeciesColorScale(locations), [locations]);
   const estateFeatureCollection = useMemo(() => ({
     type: 'FeatureCollection',
     features: locations.map(location => location.feature),
@@ -78,7 +107,7 @@ export default function BiodiversityMapCanvas({
       color: selected ? '#582c83' : '#234536',
       weight: selected ? 3.2 : 1.8,
       opacity: 1,
-      fillColor: selected ? '#a855f7' : speciesFill(speciesCount),
+      fillColor: selected ? '#a855f7' : speciesColorScale.colorFor(speciesCount),
       fillOpacity: selected ? 0.88 : 0.9,
     };
   }
@@ -125,17 +154,17 @@ export default function BiodiversityMapCanvas({
 
     {loading && <div className="biodiversity-map-loading"><span className="analysis-spinner" /> Loading estate boundaries…</div>}
     {!loading && !error && hasData && locations.length === 0 && <div className="biodiversity-map-empty-overlay">
-      <MapPin size={21} /><strong>No estate polygons are available</strong><span>Check the Estate_boun_galle table and its AS_WKT geometry values.</span>
+      <MapPin size={21} />
+      <strong>{boundaryFeatureCount ? 'No estates with matching species' : 'No estate polygons are available'}</strong>
+      <span>{boundaryFeatureCount
+        ? 'Zero-species polygons are hidden. Check Es_code = Estate_cod matches or clear the map filters.'
+        : 'Check the Estate_boun_galle table and its AS_WKT geometry values.'}</span>
     </div>}
     <div className="biodiversity-map-legend polygon-legend">
       <strong>Species per estate</strong>
-      <span><i className="polygon-swatch no-records" /> 0</span>
-      <span><i className="polygon-swatch very low" /> 1–50</span>
-      <span><i className="polygon-swatch low" /> 51–100</span>
-      <span><i className="polygon-swatch medium" /> 101–150</span>
-      <span><i className="polygon-swatch high" /> 151–200</span>
-      <span><i className="polygon-swatch very-high" /> 201–300</span>
-      <span><i className="polygon-swatch Ultra" /> 300+</span>
+      {speciesColorScale.classes.map(item => <span key={item.label}>
+        <i className="polygon-swatch" style={{ backgroundColor: item.color }} /> {item.label}
+      </span>)}
       <span className="polygon-selected-key"><i className="polygon-swatch selected" /> Selected</span>
     </div>
   </div>;

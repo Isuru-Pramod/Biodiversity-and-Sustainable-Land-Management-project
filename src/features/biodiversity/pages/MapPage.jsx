@@ -91,9 +91,15 @@ export default function MapPage() {
     () => makeEstateLocations(source?.observations || [], source?.estateFeatures || []),
     [source],
   );
-  const visibleLocations = selectedEstate === ALL_ESTATES
+  const visibleLocations = useMemo(() => selectedEstate === ALL_ESTATES
     ? estateLocations
-    : estateLocations.filter(location => normalizeEstateCode(location.estateCode) === selectedEstate);
+    : estateLocations.filter(location => normalizeEstateCode(location.estateCode) === selectedEstate),
+  [estateLocations, selectedEstate]);
+  const populatedLocations = useMemo(
+    () => visibleLocations.filter(location => location.species.length > 0),
+    [visibleLocations],
+  );
+  const hiddenEmptyPolygonCount = visibleLocations.length - populatedLocations.length;
   const matchedRecordCount = estateLocations.reduce((sum, location) => sum + location.recordCount, 0);
   const distinctSpeciesCount = new Set(estateLocations.flatMap(location => location.species.map(species => species.key))).size;
   const recordsWithoutEstateMatch = filteredRecords.length - matchedRecordCount;
@@ -102,10 +108,10 @@ export default function MapPage() {
 
   // If filters remove the active estate from the map, clear its details panel as well.
   useEffect(() => {
-    if (selectedLocationId && !visibleLocations.some(location => location.id === selectedLocationId)) {
+    if (selectedLocationId && !populatedLocations.some(location => location.id === selectedLocationId)) {
       setSelectedLocationId(null);
     }
-  }, [visibleLocations, selectedLocationId]);
+  }, [populatedLocations, selectedLocationId]);
 
   function clearFilters() {
     setSearch('');
@@ -124,8 +130,9 @@ export default function MapPage() {
 
       <section className="biodiversity-map-workspace">
         <BiodiversityMapCanvas
-          locations={visibleLocations}
+          locations={populatedLocations}
           districtFeatures={source.districtFeatures || []}
+          boundaryFeatureCount={source.estateFeatures?.length || 0}
           selectedLocationId={selectedLocationId}
           onSelectLocation={setSelectedLocationId}
           loading={loading}
@@ -140,9 +147,10 @@ export default function MapPage() {
             selectedEstate={selectedEstate}
             selectedGroup={selectedGroup}
             filtersActive={filtersActive}
-            locationCount={estateLocations.length}
+            locationCount={populatedLocations.length}
             speciesCount={distinctSpeciesCount}
             unmappedCount={recordsWithoutEstateMatch}
+            hiddenPolygonCount={hiddenEmptyPolygonCount}
             loading={loading}
             onSearchChange={setSearch}
             onEstateChange={setSelectedEstate}
@@ -152,7 +160,7 @@ export default function MapPage() {
           />
           <SpeciesLocationPanel
             location={selectedLocation}
-            locationCount={visibleLocations.length}
+            locationCount={populatedLocations.length}
             onClearSelection={() => setSelectedLocationId(null)}
           />
         </div>
