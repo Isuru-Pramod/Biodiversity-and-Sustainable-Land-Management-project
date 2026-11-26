@@ -7,7 +7,7 @@ export const categories = [
     name: 'Biodiversity',
     description: 'Explore biodiversity monitoring and field records.',
     icon: Bird,
-    subcategories: ['Biodiversity_sub1', 'Biodiversity_sub2'],
+    subcategories: ['Biodiversity_sub1'],
   },
   {
     id: 'slm-activities',
@@ -35,6 +35,13 @@ export const categories = [
     name: 'value chain',
     description: 'Review value-chain workspaces.',
     icon: Boxes,
-    subcategories: ['Tea Small holder Baseline', 'Value chain_sub1', 'Value chain_sub2'],
+    subcategories: ['Tea Small holder Baseline', 'Value chain_sub1', 'Value chain_sub2'],     
+  },
+    {
+    id: 'Productivity-improvement',
+    name: 'Productivity improvement',
+    description: 'Productivity improvement workspaces.',
+    icon: Sun,
+    subcategories: ['Productivity-improvement_sub1', 'Productivity-improvement_sub2'],
   },
 ];
