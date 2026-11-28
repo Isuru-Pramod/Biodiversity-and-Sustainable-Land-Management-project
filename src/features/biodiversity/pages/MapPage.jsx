@@ -34,53 +34,42 @@ export default function MapPage() {
 
   useEffect(() => { loadSource(); }, [loadSource]);
 
-  const estates = useMemo(() => {
-    const byCode = new Map();
-    for (const feature of source?.estateFeatures || []) {
-      const code = normalizeEstateCode(feature.properties?.estateCode);
-      if (code && !byCode.has(code)) {
-        byCode.set(code, { code, name: feature.properties?.estateName || code });
-      }
-    }
-    return [...byCode.values()].sort((left, right) => left.name.localeCompare(right.name));
-  }, [source]);
-
-  const estateNamesByCode = useMemo(
-    () => new Map(estates.map(estate => [estate.code, estate.name])),
-    [estates],
-  );
-
   const availableGroups = useMemo(() => {
     if (!source) return [];
     return GROUP_ORDER.filter(group => source.observations.some(record => record.group === group));
   }, [source]);
 
-  const filteredRecords = useMemo(() => {
+  const speciesSuggestions = useMemo(() => {
     if (!source) return [];
-    const query = search.trim().toLocaleLowerCase();
+    return [...new Set(source.observations
+      .filter(record => selectedGroup === ALL_GROUPS || record.group === selectedGroup)
+      .map(record => record.scientificName || [record.genus, record.species].filter(Boolean).join(' '))
+      .filter(Boolean))]
+      .sort((left, right) => left.localeCompare(right, undefined, { sensitivity: 'base' }));
+  }, [source, selectedGroup]);
 
-    return source.observations.filter(record => {
-      const estateCode = normalizeEstateCode(record.estateCode);
-      if (selectedEstate !== ALL_ESTATES && estateCode !== selectedEstate) return false;
-      if (selectedGroup !== ALL_GROUPS && record.group !== selectedGroup) return false;
-      if (!query) return true;
+  // Taxonomic group filters the map; species-name search is used separately to highlight matching estates.
+  const recordsMatchingGroup = useMemo(() => {
+    if (!source) return [];
+    return source.observations.filter(record => selectedGroup === ALL_GROUPS || record.group === selectedGroup);
+  }, [source, selectedGroup]);
 
-      return [
-        record.scientificName,
-        record.genus,
-        record.species,
-        record.subspecies,
-        record.englishName,
-        record.sinhalaName,
-        record.estate,
-        estateNamesByCode.get(estateCode),
-        record.estateCode,
-        record.district,
-        record.family,
-        record.group,
-      ].some(value => String(value || '').toLocaleLowerCase().includes(query));
-    });
-  }, [source, search, selectedEstate, selectedGroup, estateNamesByCode]);
+  const candidateLocations = useMemo(
+    () => makeEstateLocations(recordsMatchingGroup, source?.estateFeatures || []),
+    [recordsMatchingGroup, source],
+  );
+  const estates = useMemo(() => candidateLocations
+    .filter(location => location.species.length > 0 && location.estateCode)
+    .map(location => ({
+      code: normalizeEstateCode(location.estateCode),
+      name: location.estateName || location.estateCode,
+    }))
+    .sort((left, right) => left.name.localeCompare(right.name, undefined, { sensitivity: 'base' })),
+  [candidateLocations]);
+
+  const filteredRecords = useMemo(() => recordsMatchingGroup.filter(record => (
+    selectedEstate === ALL_ESTATES || normalizeEstateCode(record.estateCode) === selectedEstate
+  )), [recordsMatchingGroup, selectedEstate]);
 
   const estateLocations = useMemo(
     () => makeEstateLocations(filteredRecords, source?.estateFeatures || []),
@@ -91,20 +80,24 @@ export default function MapPage() {
     () => makeEstateLocations(source?.observations || [], source?.estateFeatures || []),
     [source],
   );
-  const visibleLocations = useMemo(() => selectedEstate === ALL_ESTATES
-    ? estateLocations
-    : estateLocations.filter(location => normalizeEstateCode(location.estateCode) === selectedEstate),
-  [estateLocations, selectedEstate]);
   const populatedLocations = useMemo(
-    () => visibleLocations.filter(location => location.species.length > 0),
-    [visibleLocations],
+    () => estateLocations.filter(location => location.species.length > 0),
+    [estateLocations],
   );
-  const hiddenEmptyPolygonCount = visibleLocations.length - populatedLocations.length;
+  const hiddenEmptyPolygonCount = estateLocations.length - populatedLocations.length;
   const matchedRecordCount = estateLocations.reduce((sum, location) => sum + location.recordCount, 0);
   const distinctSpeciesCount = new Set(estateLocations.flatMap(location => location.species.map(species => species.key))).size;
   const recordsWithoutEstateMatch = filteredRecords.length - matchedRecordCount;
   const selectedLocation = allEstateLocations.find(location => location.id === selectedLocationId) || null;
   const filtersActive = search.trim() || selectedEstate !== ALL_ESTATES || selectedGroup !== ALL_GROUPS;
+
+  // Keep the estate selector aligned with polygons that still contain species under the active filters.
+  useEffect(() => {
+    if (selectedEstate !== ALL_ESTATES && !estates.some(estate => estate.code === selectedEstate)) {
+      setSelectedEstate(ALL_ESTATES);
+      setSelectedLocationId(null);
+    }
+  }, [estates, selectedEstate]);
 
   // If filters remove the active estate from the map, clear its details panel as well.
   useEffect(() => {
@@ -118,6 +111,26 @@ export default function MapPage() {
     setSelectedEstate(ALL_ESTATES);
     setSelectedGroup(ALL_GROUPS);
     setSelectedLocationId(null);
+  }
+
+  function handleEstateChange(estateCode) {
+    setSelectedEstate(estateCode);
+    if (estateCode === ALL_ESTATES) {
+      setSelectedLocationId(null);
+      return;
+    }
+
+    const estate = candidateLocations.find(location => normalizeEstateCode(location.estateCode) === estateCode);
+    setSelectedLocationId(estate?.id || null);
+  }
+
+  function handleMapLocationSelect(locationId) {
+    setSelectedLocationId(locationId);
+    if (!locationId) return;
+
+    const estate = populatedLocations.find(location => location.id === locationId);
+    const estateCode = normalizeEstateCode(estate?.estateCode);
+    if (estateCode) setSelectedEstate(estateCode);
   }
 
   return <section className="biodiversity-map-page" aria-label="Biodiversity estate map">
@@ -134,7 +147,8 @@ export default function MapPage() {
           districtFeatures={source.districtFeatures || []}
           boundaryFeatureCount={source.estateFeatures?.length || 0}
           selectedLocationId={selectedLocationId}
-          onSelectLocation={setSelectedLocationId}
+          onSelectLocation={handleMapLocationSelect}
+          searchQuery={search}
           loading={loading}
           error={error}
           hasData={Boolean(source)}
@@ -144,6 +158,7 @@ export default function MapPage() {
             estates={estates}
             groups={availableGroups}
             search={search}
+            speciesSuggestions={speciesSuggestions}
             selectedEstate={selectedEstate}
             selectedGroup={selectedGroup}
             filtersActive={filtersActive}
@@ -153,7 +168,7 @@ export default function MapPage() {
             hiddenPolygonCount={hiddenEmptyPolygonCount}
             loading={loading}
             onSearchChange={setSearch}
-            onEstateChange={setSelectedEstate}
+            onEstateChange={handleEstateChange}
             onGroupChange={setSelectedGroup}
             onClear={clearFilters}
             onRefresh={loadSource}

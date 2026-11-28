@@ -656,6 +656,8 @@ textarea.form-control { min-height: 75px; resize: vertical; }
 .polygon-legend > span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
 .polygon-swatch { width: 12px; height: 12px; display: inline-block; border: 1px solid #829889; border-radius: 3px; }
 .polygon-swatch.selected { border-color: #582c83; background: #a855f7; }
+.polygon-swatch.species-match { border-color: #14532d; background: #16803c; }
+.polygon-swatch.species-no-match { border-color: #8b9690; background: #cbd2ce; }
 .biodiversity-map-data-warning { display: flex; align-items: flex-start; gap: 8px; padding: 10px 12px; border: 1px solid #efdfbd; border-radius: 9px; background: #fffcf5; color: #876a38; font-size: 10px; line-height: 1.5; }
 .biodiversity-map-data-warning svg { flex: 0 0 auto; margin-top: 1px; }
 .legend-marker { width: 10px; height: 10px; border: 2px solid #e7fff0; border-radius: 50%; background: #287547; box-shadow: 0 0 0 1px #287547; }

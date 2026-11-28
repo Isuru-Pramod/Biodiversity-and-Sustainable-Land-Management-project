@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { AlertCircle, EyeOff, Filter, Leaf, MapPin, RefreshCw, Search, X } from 'lucide-react';
 import { GROUP_LABELS } from '../utils/mapLocations';
 
@@ -5,6 +6,7 @@ export default function MapFilters({
   estates,
   groups,
   search,
+  speciesSuggestions,
   selectedEstate,
   selectedGroup,
   filtersActive,
@@ -19,6 +21,13 @@ export default function MapFilters({
   onClear,
   onRefresh,
 }) {
+  const matchingSuggestions = useMemo(() => {
+    const query = search.trim().toLocaleLowerCase();
+    return speciesSuggestions
+      .filter(name => !query || name.toLocaleLowerCase().includes(query))
+      .slice(0, 30);
+  }, [search, speciesSuggestions]);
+
   return <section className="biodiversity-map-filter-card" aria-label="Map filters">
     <div className="biodiversity-map-filter-heading">
       <span><Filter size={15} /> Refine map</span>
@@ -26,8 +35,17 @@ export default function MapFilters({
     </div>
     <div className="biodiversity-map-filter-controls">
       <label className="biodiversity-map-search">
-        <span>Search species or place</span>
-        <div><Search size={16} /><input value={search} onChange={event => onSearchChange(event.target.value)} placeholder="Scientific name, common name, estate…" /></div>
+        <span>Search species name</span>
+        <div><Search size={16} /><input
+          list="biodiversity-species-name-suggestions"
+          value={search}
+          onChange={event => onSearchChange(event.target.value)}
+          placeholder="Scientific name, e.g. Panthera pardus"
+          autoComplete="off"
+        /></div>
+        <datalist id="biodiversity-species-name-suggestions">
+          {matchingSuggestions.map(name => <option value={name} key={name} />)}
+        </datalist>
       </label>
       <label>
         <span>Estate</span>
@@ -48,10 +66,9 @@ export default function MapFilters({
       </button>
     </div>
     <div className="biodiversity-map-stat-row">
-      <div><MapPin size={16} /><span>Estates with species</span><strong>{locationCount.toLocaleString()}</strong></div>
+      <div><MapPin size={16} /><span> Estates count</span><strong>{locationCount.toLocaleString()}</strong></div>
       <div><Leaf size={16} /><span>Distinct species in estates</span><strong>{speciesCount.toLocaleString()}</strong></div>
-      <div className={unmappedCount ? 'has-unmapped' : ''}><AlertCircle size={16} /><span>Records without polygon match</span><strong>{unmappedCount.toLocaleString()}</strong></div>
-      {hiddenPolygonCount > 0 && <div><EyeOff size={16} /><span>Zero-species polygons hidden</span><strong>{hiddenPolygonCount.toLocaleString()}</strong></div>}
+
     </div>
   </section>;
 }

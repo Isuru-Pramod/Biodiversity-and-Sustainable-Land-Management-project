@@ -24,7 +24,7 @@ function FitPolygonBounds({ estateFeatures, districtFeatures }) {
   return null;
 }
 
-const SPECIES_COLOR_RAMP = ['#edf8e9', '#bae4b3', '#74c476', '#31a354', '#006d2c'];
+const SPECIES_COLOR_RAMP = ['#ef4444', '#f97316', '#eab308', '#65a30d', '#14532d'];
 
 // Quantile breaks adapt to the currently visible estates, including taxonomic-group filters.
 function createSpeciesColorScale(locations) {
@@ -83,6 +83,7 @@ export default function BiodiversityMapCanvas({
   boundaryFeatureCount,
   selectedLocationId,
   onSelectLocation,
+  searchQuery,
   loading,
   error,
   hasData,
@@ -91,8 +92,16 @@ export default function BiodiversityMapCanvas({
   const [baseLayer, setBaseLayer] = useState('district');
   const selectedLocationIdRef = useRef(selectedLocationId);
   selectedLocationIdRef.current = selectedLocationId;
+  const normalizedSpeciesQuery = searchQuery.trim().toLocaleLowerCase();
   const locationById = useMemo(() => new Map(locations.map(location => [location.id, location])), [locations]);
   const speciesColorScale = useMemo(() => createSpeciesColorScale(locations), [locations]);
+  const matchingLocationIds = useMemo(() => {
+    if (!normalizedSpeciesQuery) return new Set();
+    return new Set(locations.filter(location => location.species.some(species => (
+      [species.scientificName, ...species.subspecies]
+        .some(name => String(name || '').toLocaleLowerCase().includes(normalizedSpeciesQuery))
+    ))).map(location => location.id));
+  }, [locations, normalizedSpeciesQuery]);
   const estateFeatureCollection = useMemo(() => ({
     type: 'FeatureCollection',
     features: locations.map(location => location.feature),
@@ -103,12 +112,16 @@ export default function BiodiversityMapCanvas({
     const properties = feature.properties || {};
     const selected = properties.mapId === selectedLocationId;
     const speciesCount = locationById.get(properties.mapId)?.species.length || 0;
+    const speciesMatch = matchingLocationIds.has(properties.mapId);
+    const searching = Boolean(normalizedSpeciesQuery);
     return {
-      color: selected ? '#582c83' : '#234536',
-      weight: selected ? 3.2 : 1.8,
+      color: selected ? '#582c83' : searching && !speciesMatch ? '#8b9690' : '#234536',
+      weight: selected ? 3.2 : searching && speciesMatch ? 2.2 : 1.6,
       opacity: 1,
-      fillColor: selected ? '#a855f7' : speciesColorScale.colorFor(speciesCount),
-      fillOpacity: selected ? 0.88 : 0.9,
+      fillColor: searching
+        ? speciesMatch ? '#16803c' : '#cbd2ce'
+        : selected ? '#a855f7' : speciesColorScale.colorFor(speciesCount),
+      fillOpacity: selected ? 0.9 : searching && !speciesMatch ? 0.72 : 0.9,
     };
   }
 
@@ -156,15 +169,21 @@ export default function BiodiversityMapCanvas({
     {!loading && !error && hasData && locations.length === 0 && <div className="biodiversity-map-empty-overlay">
       <MapPin size={21} />
       <strong>{boundaryFeatureCount ? 'No estates with matching species' : 'No estate polygons are available'}</strong>
-      <span>{boundaryFeatureCount
-        ? 'Zero-species polygons are hidden. Check Es_code = Estate_cod matches or clear the map filters.'
-        : 'Check the Estate_boun_galle table and its AS_WKT geometry values.'}</span>
     </div>}
     <div className="biodiversity-map-legend polygon-legend">
-      <strong>Species per estate</strong>
-      {speciesColorScale.classes.map(item => <span key={item.label}>
-        <i className="polygon-swatch" style={{ backgroundColor: item.color }} /> {item.label}
-      </span>)}
+      {normalizedSpeciesQuery
+        ? <>
+          <strong>Search result · {searchQuery}</strong>
+          <span><i className="polygon-swatch species-match" /> Contains species</span>
+          <span><i className="polygon-swatch species-no-match" /> Other estate</span>
+        </>
+        : <>
+          <strong>Species per estate</strong>
+          <span><i className="polygon-swatch species-zero" /> 0 · hidden</span>
+          {speciesColorScale.classes.map(item => <span key={item.label}>
+            <i className="polygon-swatch" style={{ backgroundColor: item.color }} /> {item.label}
+          </span>)}
+        </>}
       <span className="polygon-selected-key"><i className="polygon-swatch selected" /> Selected</span>
     </div>
   </div>;
