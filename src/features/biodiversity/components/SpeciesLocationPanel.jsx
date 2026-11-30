@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { MapPin, X } from 'lucide-react';
+import { GROUP_LABELS } from '../utils/mapLocations';
 
 const CONSERVATION_STATUSES = [
   { code: 'CR', label: 'Critically endangered' },
@@ -77,7 +78,7 @@ function SpeciesNameList({ species }) {
     <div className="biodiversity-analysis-heading">
       <div>
         <h3>All species</h3>
-        <p>{species.length.toLocaleString()} species · all years</p>
+        <p> {species.length.toLocaleString()} species · all years</p>
       </div>
     </div>
     <div className="biodiversity-selected-species-list" role="list">
@@ -90,7 +91,76 @@ function SpeciesNameList({ species }) {
   </section>;
 }
 
-export default function SpeciesLocationPanel({ location, locationCount, onClearSelection }) {
+function SpeciesSearchResult({ species }) {
+  const details = [
+    ['English name', species.englishName],
+    ['Sinhala name', species.sinhalaName],
+    ['Taxonomic group', GROUP_LABELS[species.group] || species.group],
+    ['Family', species.family],
+    ['Order', species.order],
+    ['National status', species.nationalStatus],
+    ['Global status', species.globalStatus],
+    ['Habit', species.habit],
+    ['Subspecies', species.subspecies],
+    ['Survey years', species.years],
+    ['Recorded estates', species.estates],
+    ['Survey records', species.recordCount],
+  ].filter(([, value]) => value && (!Array.isArray(value) || value.length));
+
+  return <article className="biodiversity-species-search-card">
+    <h3><i>{species.scientificName}</i></h3>
+    <dl >
+      {details.map(([label, value]) => <div key={label}>
+        <dt>{label}</dt>
+        <dd ><span className='text-[12px] font-medium text-gray-700'>{Array.isArray(value) ? value.join(', ') : String(value)}</span></dd>
+      </div>)}
+    </dl>
+  </article>;
+}
+
+function SpeciesSearchPanel({ query, species, onClearSearch }) {
+  const totalRecords = species.reduce((total, item) => total + item.recordCount, 0);
+  const heading = species.length === 1
+    ? species[0].scientificName
+    : species.length
+      ? `${species.length.toLocaleString()} matching species`
+      : 'No matching species';
+
+  return <aside className="biodiversity-map-detail-panel" aria-live="polite">
+    <div className="biodiversity-map-detail-header">
+      <div className="biodiversity-map-detail-title-row">
+        <span className="biodiversity-map-detail-eyebrow">SPECIES SEARCH</span>
+        <button type="button" onClick={onClearSearch} aria-label="Clear species search">
+          <X size={14} /> Clear search
+        </button>
+      </div>
+      <h2>{heading}</h2>
+      <p>Scientific name contains “{query}” · all survey years</p>
+      <div className="biodiversity-map-location-stats">
+        <span><strong>{species.length}</strong> species</span>
+        <span><strong>{totalRecords.toLocaleString()}</strong> survey records</span>
+      </div>
+    </div>
+    <div className="biodiversity-species-search-results">
+      {species.length
+        ? species.map(item => <SpeciesSearchResult key={item.key} species={item} />)
+        : <p className="biodiversity-empty-species-list ">Try a different scientific species name or check the selected estate and taxonomic group filters.</p>}
+    </div>
+  </aside>;
+}
+
+export default function SpeciesLocationPanel({
+  location,
+  locationCount,
+  searchQuery,
+  searchedSpecies,
+  onClearSelection,
+  onClearSearch,
+}) {
+  if (searchQuery.trim()) {
+    return <SpeciesSearchPanel query={searchQuery.trim()} species={searchedSpecies} onClearSearch={onClearSearch} />;
+  }
+
   if (!location) {
     return <aside className="biodiversity-map-detail-panel" aria-live="polite">
       <div className="biodiversity-map-no-selection">

@@ -71,6 +71,59 @@ export default function MapPage() {
     selectedEstate === ALL_ESTATES || normalizeEstateCode(record.estateCode) === selectedEstate
   )), [recordsMatchingGroup, selectedEstate]);
 
+  const searchedSpecies = useMemo(() => {
+    const query = search.trim().toLocaleLowerCase();
+    if (!query || !source) return [];
+
+    const matchesByKey = new Map();
+    for (const record of source.observations) {
+      if (selectedGroup !== ALL_GROUPS && record.group !== selectedGroup) continue;
+      if (selectedEstate !== ALL_ESTATES && normalizeEstateCode(record.estateCode) !== selectedEstate) continue;
+
+      const scientificName = record.scientificName || [record.genus, record.species].filter(Boolean).join(' ');
+      const namesToSearch = [scientificName, record.genus, record.species, record.subspecies];
+      if (!namesToSearch.some(value => String(value || '').toLocaleLowerCase().includes(query))) continue;
+
+      const key = record.speciesKey || `${record.genus || ''}\u001f${record.species || ''}`;
+      if (!record.genus || !record.species || matchesByKey.has(key)) {
+        const existing = matchesByKey.get(key);
+        if (existing) {
+          existing.recordCount += 1;
+          if (record.estate) existing.estates.add(record.estate);
+          if (Number.isInteger(record.surveyYear)) existing.years.add(record.surveyYear);
+          if (record.subspecies) existing.subspecies.add(record.subspecies);
+        }
+        continue;
+      }
+
+      matchesByKey.set(key, {
+        key,
+        scientificName,
+        englishName: record.englishName,
+        sinhalaName: record.sinhalaName,
+        group: record.group,
+        family: record.family,
+        order: record.order,
+        habit: record.habit,
+        taxonomicStatus: record.taxonomicStatus,
+        nationalStatus: record.nationalStatus,
+        globalStatus: record.globalStatus,
+        invasiveAlienStatus: record.invasiveAlienStatus,
+        subspecies: new Set(record.subspecies ? [record.subspecies] : []),
+        estates: new Set(record.estate ? [record.estate] : []),
+        years: new Set(Number.isInteger(record.surveyYear) ? [record.surveyYear] : []),
+        recordCount: 1,
+      });
+    }
+
+    return [...matchesByKey.values()].map(species => ({
+      ...species,
+      subspecies: [...species.subspecies].sort(),
+      estates: [...species.estates].sort((left, right) => left.localeCompare(right, undefined, { sensitivity: 'base' })),
+      years: [...species.years].sort((left, right) => left - right),
+    })).sort((left, right) => left.scientificName.localeCompare(right.scientificName, undefined, { sensitivity: 'base' }));
+  }, [source, search, selectedGroup, selectedEstate]);
+
   const estateLocations = useMemo(
     () => makeEstateLocations(filteredRecords, source?.estateFeatures || []),
     [filteredRecords, source],
@@ -176,7 +229,10 @@ export default function MapPage() {
           <SpeciesLocationPanel
             location={selectedLocation}
             locationCount={populatedLocations.length}
+            searchQuery={search}
+            searchedSpecies={searchedSpecies}
             onClearSelection={() => setSelectedLocationId(null)}
+            onClearSearch={() => setSearch('')}
           />
         </div>
       </section>

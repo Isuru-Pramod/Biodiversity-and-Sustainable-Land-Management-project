@@ -132,7 +132,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 .header-status { min-width: 125px; display: flex; justify-content: flex-end; align-items: center; gap: 8px; color: #7a877e; font-size: 11px; }
 .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #c3a45a; box-shadow: 0 0 0 3px #c3a45a1a; }
 .status-dot.online { background: #44a365; box-shadow: 0 0 0 3px #44a3651a; }
-.page-content { max-width: 1500px; min-height: calc(100vh - 72px); margin: 0 auto; padding: 28px 34px 34px; display: flex; flex-direction: column; gap: 20px; }
+.page-content { max-width: 1500px; min-height: calc(100vh - 72px); margin: 0 auto; padding: 28px 34px 34px; display: flex; flex-direction: column; gap: 20px;background-color: #E5E8E5; }
 .page-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; }
 .eyebrow { display: flex; align-items: center; gap: 7px; color: #46865b; font-size: 10px; font-weight: 800; letter-spacing: 1.15px; margin-bottom: 8px; }
 .page-heading h1 { margin: 0; color: #1d3125; font-size: clamp(25px,3vw,32px); line-height: 1.15; letter-spacing: -1px; font-weight: 750; }
@@ -603,7 +603,7 @@ textarea.form-control { min-height: 75px; resize: vertical; }
   .biodiversity-analysis-table th,.biodiversity-analysis-table tbody td { padding: 8px; }
 }
 
-.biodiversity-map-page { min-height: 0; display: flex; flex-direction: column; gap: 12px; padding-bottom: 18px; }
+.biodiversity-map-page { min-height: 0; display: flex; flex-direction: column; gap: 12px; padding-bottom: 18px }
 .biodiversity-map-heading { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
 .biodiversity-map-eyebrow { display: inline-flex; align-items: center; gap: 6px; color: #588866; font-size: 9px; font-weight: 800; letter-spacing: 1.15px; }
 .biodiversity-map-heading h1 { margin: 5px 0 0; color: #203c2b; font-size: clamp(24px,2.8vw,31px); font-weight: 780; letter-spacing: -.8px; line-height: 1.15; }
@@ -632,7 +632,7 @@ textarea.form-control { min-height: 75px; resize: vertical; }
 .biodiversity-map-stat-row > div.has-unmapped { border-color: #f0e0bf; background: #fffcf5; color: #8d7041; }
 .biodiversity-map-stat-row > div.has-unmapped svg,.biodiversity-map-stat-row > div.has-unmapped strong { color: #966b2d; }
 .biodiversity-map-workspace { width: 100%; height: min(760px, calc(100vh - 240px)); min-height: 620px; flex: 0 0 auto; display: grid; grid-template-columns: minmax(0,.92fr) minmax(0,1.08fr); overflow: hidden; border: 1px solid #dce6dd; border-radius: 14px; background: #fff; box-shadow: 0 6px 18px #1d43200d; }
-.biodiversity-map-side-column { min-width: 0; min-height: 0; display: grid; grid-template-rows: auto minmax(0,1fr); gap: 11px; overflow: hidden; padding: 11px; background: #f8faf8; }
+.biodiversity-map-side-column { min-width: 0; min-height: 0; display: grid; grid-template-rows: auto minmax(0,1fr); gap: 11px; overflow: hidden; padding: 11px; background: #7E877E; }
 .biodiversity-map-canvas-wrap { min-width: 0; min-height: 610px; position: relative; overflow: hidden; border-right: 1px solid #e4ebe5; background: #f3f6f3; }
 .biodiversity-leaflet-map { width: 100%; height: 100%; min-height: 610px; background: #f3f6f3; }
 .biodiversity-leaflet-map .leaflet-control-zoom a { color: #315b3b; }
@@ -655,6 +655,7 @@ textarea.form-control { min-height: 75px; resize: vertical; }
 .polygon-legend > strong { color: #35513b; }
 .polygon-legend > span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
 .polygon-swatch { width: 12px; height: 12px; display: inline-block; border: 1px solid #829889; border-radius: 3px; }
+.polygon-swatch.species-zero { border-color: #e99a9a; background: #fecaca; }
 .polygon-swatch.selected { border-color: #582c83; background: #a855f7; }
 .polygon-swatch.species-match { border-color: #14532d; background: #16803c; }
 .polygon-swatch.species-no-match { border-color: #8b9690; background: #cbd2ce; }
@@ -697,9 +698,16 @@ textarea.form-control { min-height: 75px; resize: vertical; }
 .status-bar.status-dd { background: #788b9a; }
 .biodiversity-status-count { color: #42584a; font-size: 9px; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
 .biodiversity-selected-species-list { min-height: 0; flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 2px 7px; border: 1px solid #e8eee9; border-radius: 7px; background: #fff; scrollbar-gutter: stable; }
-.biodiversity-selected-species-name { padding: 7px 3px; border-bottom: 1px solid #edf1ed; color: #435648; font-size: 9px; line-height: 1.35; overflow-wrap: anywhere; }
+.biodiversity-selected-species-name { padding: 7px 3px; border-bottom: 1px solid #edf1ed; color: #435648; font-size: 12px; line-height: 1.35; overflow-wrap: anywhere; }
 .biodiversity-selected-species-name:last-child { border-bottom: 0; }
 .biodiversity-empty-species-list { margin: 9px 2px; color: #7b887e; font-size: 9px; line-height: 1.5; }
+.biodiversity-species-search-results { min-height: 0; flex: 1; display: flex; flex-direction: column; gap: 9px; overflow-y: auto; overscroll-behavior: contain; padding: 11px; scrollbar-gutter: stable;}
+.biodiversity-species-search-card { padding: 11px; border: 1px solid #e2ebe3; border-radius: 9px; background: #fff; box-shadow: 0 2px 7px #1b3c2008; }
+.biodiversity-species-search-card h3 { margin: 0; color: #2e4935; font-size: 11px; font-weight: 750; line-height: 1.45; overflow-wrap: anywhere; }
+.biodiversity-species-search-card dl { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; margin: 10px 0 0; padding-top: 9px; border-top: 1px solid #edf1ed; }
+.biodiversity-species-search-card dl > div { min-width: 0; }
+.biodiversity-species-search-card dt { color: #839087; font-size: 8px; }
+.biodiversity-species-search-card dd { margin: 3px 0 0; color: #475b4c; font-size: 9px; line-height: 1.4; overflow-wrap: anywhere; }
 .biodiversity-map-species-list { min-height: 0; display: flex; flex: 1; flex-direction: column; gap: 9px; overflow: auto; padding: 12px; }
 .biodiversity-map-species-card { padding: 11px; border: 1px solid #e4ebe5; border-radius: 10px; background: #fff; box-shadow: 0 2px 7px #1b3c2008; }
 .biodiversity-map-species-topline { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
