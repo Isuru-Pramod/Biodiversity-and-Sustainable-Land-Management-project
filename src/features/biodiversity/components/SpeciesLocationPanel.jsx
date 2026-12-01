@@ -104,7 +104,7 @@ function SpeciesNameList({ species, selectedGroup }) {
               <th scope="col">Subspecies</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody className="font-medium text-gray-700">
             {sortedSpecies.map(item => <tr key={item.key}>
               <td><i>{item.genus || '—'}</i></td>
               <td><i>{item.species || '—'}</i></td>

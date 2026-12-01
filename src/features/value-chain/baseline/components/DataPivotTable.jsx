@@ -1,23 +1,16 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Calculator, ChartNoAxesCombined, Download } from 'lucide-react';
 import { downloadCsv, downloadDateStamp } from '../utils/downloadCsv';
 
 const RECORD_COUNT = '__record_count__';
 
 export default function DataPivotTable({ records, fields, schema }) {
-  const [rowField, setRowField] = useState('');
-  const [columnField, setColumnField] = useState('');
+  const defaultRowField = schema?.mapFields?.district || fields[0] || '';
+  const defaultColumnField = schema?.mapFields?.gender || fields.find(field => field !== defaultRowField) || '';
+  const [rowField, setRowField] = useState(defaultRowField);
+  const [columnField, setColumnField] = useState(defaultColumnField);
   const [valueField, setValueField] = useState(RECORD_COUNT);
   const [aggregation, setAggregation] = useState('count');
-
-  useEffect(() => {
-    const defaultRow = schema?.mapFields?.district || fields[0] || '';
-    const defaultColumn = schema?.mapFields?.gender || fields.find(field => field !== defaultRow) || '';
-    setRowField(defaultRow);
-    setColumnField(defaultColumn);
-    setValueField(RECORD_COUNT);
-    setAggregation('count');
-  }, [schema?.profile]);
 
   const fieldMetadata = useMemo(
     () => new Map((schema?.fields || []).map(field => [field.key, field])),

@@ -1,4 +1,5 @@
 import { ArrowLeft, Database, Map, Table2 } from 'lucide-react';
+import './BiodiversityHeader.css';
 
 const pages = [
   { id: 'map', label: 'Map View', icon: Map },

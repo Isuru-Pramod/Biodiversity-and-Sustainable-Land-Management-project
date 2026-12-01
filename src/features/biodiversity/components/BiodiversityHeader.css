@@ -1,0 +1,34 @@
+.biodiversity-header .header-inner { gap: 18px; }
+.biodiversity-brand { flex: 0 1 290px; min-width: 0; }
+.biodiversity-brand img { width: 45px; height: 40px; flex: 0 0 auto; object-fit: contain; }
+.biodiversity-brand .brand-copy { min-width: 0; }
+.biodiversity-brand .brand-name { color: #234d33; }
+.biodiversity-brand .brand-subtitle { max-width: 190px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.biodiversity-back-icon { color: #91a197; flex: 0 0 auto; }
+.biodiversity-nav { flex: 1; justify-content: center; }
+.biodiversity-empty-canvas { flex: 1; min-height: 430px; display: grid; place-items: center; padding: 32px; border: 1px solid #e2e9e3; border-radius: 14px; background: linear-gradient(145deg,#fff 5%,#f8fbf8 100%); box-shadow: 0 5px 16px #1d43200b; }
+.biodiversity-empty-state { max-width: 440px; text-align: center; }
+.biodiversity-empty-icon { width: 58px; height: 58px; display: grid; place-items: center; margin: 0 auto 14px; border: 1px solid #dcebe0; border-radius: 18px; color: #43865b; background: #eff7f0; }
+.biodiversity-empty-state h2 { margin: 0; color: #2a4031; font-size: 17px; font-weight: 750; }
+.biodiversity-empty-state p { margin: 8px 0 0; color: #77867b; font-size: 12px; line-height: 1.65; }
+.biodiversity-empty-note { display: inline-block; margin-top: 17px; padding: 8px 11px; border: 1px solid #e8eee9; border-radius: 20px; color: #87948a; background: #fff; font-size: 10px; }
+
+@media (max-width: 1000px) {
+  .biodiversity-header .header-inner { gap: 8px; padding-right: 18px; padding-left: 18px; }
+  .biodiversity-brand { flex-basis: 230px; }
+  .biodiversity-nav { gap: 0; }
+  .biodiversity-nav .nav-link { gap: 6px; padding-right: 10px; padding-left: 10px; font-size: 11px; }
+  .biodiversity-header .header-status { display: none; }
+}
+
+@media (max-width: 640px) {
+  .biodiversity-header { height: auto; min-height: 106px; }
+  .biodiversity-header .header-inner { min-height: 106px; flex-wrap: wrap; gap: 0; padding: 7px 13px 0; }
+  .biodiversity-brand { width: 100%; min-height: 46px; flex-basis: 100%; }
+  .biodiversity-brand .brand-subtitle { max-width: 230px; }
+  .biodiversity-nav { width: 100%; height: 48px; flex: 0 0 100%; justify-content: space-around; }
+  .biodiversity-nav .nav-link { padding: 0 8px; font-size: 10px; }
+  .biodiversity-nav .nav-link.active::after { right: 5px; left: 5px; }
+  .biodiversity-workspace .page-content { min-height: calc(100vh - 106px); }
+  .biodiversity-empty-canvas { min-height: 350px; padding: 22px; }
+}

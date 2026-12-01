@@ -28,7 +28,7 @@ export default function DatabasePage({
 }) {
   const [view, setView] = useState('table');
   const [sort, setSort] = useState({ column: 'RecordId', direction: 'asc' });
-  const [page, setPage] = useState(0);
+  const [pagination, setPagination] = useState({ key: '', page: 0 });
   const [columnSearch, setColumnSearch] = useState('');
   const [hiddenColumns, setHiddenColumns] = useState(() => new Set());
   const [exporting, setExporting] = useState(false);
@@ -36,6 +36,17 @@ export default function DatabasePage({
   const [databaseRecords, setDatabaseRecords] = useState([]);
   const [databaseLoading, setDatabaseLoading] = useState(true);
   const [databaseError, setDatabaseError] = useState('');
+
+  // Derive page resets from the active filters instead of synchronizing them in an effect.
+  const pageKey = JSON.stringify([district, search, sort.column, sort.direction]);
+  const page = pagination.key === pageKey ? pagination.page : 0;
+
+  function changePage(update) {
+    setPagination(current => {
+      const currentPage = current.key === pageKey ? current.page : 0;
+      return { key: pageKey, page: typeof update === 'function' ? update(currentPage) : update };
+    });
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -93,11 +104,12 @@ export default function DatabasePage({
     return matchesDistrict && searchableText.includes(search.toLocaleLowerCase());
   }), [databaseRecords, district, schema, search]);
 
+  const sortColumn = columns.includes(sort.column) ? sort.column : schema?.recordIdField || columns[0] || sort.column;
   const sortedFarmers = useMemo(() => {
     const direction = sort.direction === 'asc' ? 1 : -1;
     return [...matchingDatabaseRecords].sort((left, right) => {
-      const leftValue = left[sort.column];
-      const rightValue = right[sort.column];
+      const leftValue = left[sortColumn];
+      const rightValue = right[sortColumn];
       if (leftValue == null && rightValue == null) return 0;
       if (leftValue == null) return 1;
       if (rightValue == null) return -1;
@@ -113,20 +125,13 @@ export default function DatabasePage({
         sensitivity: 'base',
       }) * direction;
     });
-  }, [matchingDatabaseRecords, sort]);
-
-  useEffect(() => setPage(0), [district, search, sort]);
-
-  useEffect(() => {
-    if (!columns.includes(sort.column)) {
-      setSort({ column: schema?.recordIdField || 'RecordId', direction: 'asc' });
-    }
-  }, [columns, schema, sort.column]);
+  }, [matchingDatabaseRecords, sort.direction, sortColumn]);
 
   const totalPages = Math.max(1, Math.ceil(sortedFarmers.length / PAGE_SIZE));
-  const pageRows = sortedFarmers.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
-  const firstVisibleRecord = sortedFarmers.length ? page * PAGE_SIZE + 1 : 0;
-  const lastVisibleRecord = Math.min((page + 1) * PAGE_SIZE, sortedFarmers.length);
+  const visiblePage = Math.min(page, totalPages - 1);
+  const pageRows = sortedFarmers.slice(visiblePage * PAGE_SIZE, (visiblePage + 1) * PAGE_SIZE);
+  const firstVisibleRecord = sortedFarmers.length ? visiblePage * PAGE_SIZE + 1 : 0;
+  const lastVisibleRecord = Math.min((visiblePage + 1) * PAGE_SIZE, sortedFarmers.length);
   const idColumn = schema?.recordIdField || 'RecordId';
   const pivotFields = columns.filter(column =>
     column !== 'RecordId' && column !== 'CreatedAt' && column !== schema?.recordIdField
@@ -249,7 +254,12 @@ export default function DatabasePage({
             {view === 'pivot' ? (
               databaseLoading && databaseRecords.length === 0
                 ? <div className="empty-state"><Database size={24} /><p>Loading database records…</p></div>
-                : <DataPivotTable records={matchingDatabaseRecords} fields={pivotFields} schema={schema} />
+                : <DataPivotTable
+                    key={`${schema?.profile || ''}|${schema?.mapFields?.district || ''}|${schema?.mapFields?.gender || ''}|${pivotFields.join('\u001f')}`}
+                    records={matchingDatabaseRecords}
+                    fields={pivotFields}
+                    schema={schema}
+                  />
             ) : databaseLoading && columns.length === 0 ? (
               <div className="empty-state"><Database size={24} /><p>Loading database records…</p></div>
             ) : matchingDatabaseRecords.length === 0 ? (
@@ -264,7 +274,7 @@ export default function DatabasePage({
                           <th key={column} className={column === idColumn ? 'sticky-first-column' : ''}>
                             <button className="column-sort" onClick={() => toggleSort(column)} title={'Sort by ' + formatColumnName(column, fieldsByKey)}>
                               <span>{formatColumnName(column, fieldsByKey)}</span>
-                              {sort.column === column
+                              {sortColumn === column
                                 ? sort.direction === 'asc' ? <ArrowUpAZ size={14} /> : <ArrowDownAZ size={14} />
                                 : <span className="sort-placeholder">↕</span>}
                             </button>
@@ -289,11 +299,11 @@ export default function DatabasePage({
                   <span>Rows {firstVisibleRecord}–{lastVisibleRecord} of {sortedFarmers.length.toLocaleString()}</span>
                   <span>NIC and telephone fields stay visible in the table and full download.</span>
                   <div className="database-pagination">
-                    <button className="button-secondary" onClick={() => setPage(current => Math.max(0, current - 1))} disabled={page === 0} aria-label="Previous database page">
+                    <button className="button-secondary" onClick={() => changePage(current => Math.max(0, current - 1))} disabled={visiblePage === 0} aria-label="Previous database page">
                       <ArrowLeft size={15} /> Previous
                     </button>
-                    <span>Page {page + 1} of {totalPages}</span>
-                    <button className="button-secondary" onClick={() => setPage(current => Math.min(totalPages - 1, current + 1))} disabled={page + 1 >= totalPages} aria-label="Next database page">
+                    <span>Page {visiblePage + 1} of {totalPages}</span>
+                    <button className="button-secondary" onClick={() => changePage(current => Math.min(totalPages - 1, current + 1))} disabled={visiblePage + 1 >= totalPages} aria-label="Next database page">
                       Next <ArrowRight size={15} />
                     </button>
                   </div>

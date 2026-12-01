@@ -1,7 +1,6 @@
 import {
   AlertCircle,
   Layers,
-  MapPin,
   Search,
 } from 'lucide-react';
 import MapView from '../components/MapView';

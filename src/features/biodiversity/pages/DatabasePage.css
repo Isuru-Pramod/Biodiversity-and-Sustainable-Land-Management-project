@@ -1,0 +1,72 @@
+/* Biodiversity database grid */
+.biodiversity-database-page { display: flex; flex-direction: column; gap: 15px; padding-bottom: 28px; }
+.biodiversity-database-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; }
+.biodiversity-database-eyebrow { display: inline-flex; align-items: center; gap: 6px; color: #598866; font-size: 9px; font-weight: 800; letter-spacing: 1.1px; }
+.biodiversity-database-heading h1 { margin: 5px 0 0; color: #203c2b; font-size: clamp(24px,2.8vw,31px); font-weight: 780; letter-spacing: -.8px; line-height: 1.15; }
+.biodiversity-database-heading p { margin: 6px 0 0; color: #748178; font-size: 11px; line-height: 1.55; }
+.biodiversity-database-counts { display: flex; gap: 8px; }
+.biodiversity-database-counts span { padding: 8px 11px; border: 1px solid #e0e9e1; border-radius: 8px; background: #fff; color: #78857b; font-size: 9px; }
+.biodiversity-database-counts strong { color: #347448; font-size: 13px; }
+.biodiversity-database-card { min-width: 0; overflow: hidden; border: 1px solid #e0e8e1; border-radius: 12px; background: #fff; box-shadow: 0 4px 13px #1c432008; }
+.biodiversity-database-toolbar { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 11px; padding: 14px 15px; border-bottom: 1px solid #e9efea; }
+.biodiversity-database-table-picker,.biodiversity-database-search { min-width: 190px; display: flex; flex-direction: column; gap: 6px; color: #728076; font-size: 9px; font-weight: 700; }
+.biodiversity-database-table-picker { width: min(320px,100%); }
+.biodiversity-database-table-picker select,.biodiversity-database-search > div { width: 100%; min-width: 0; height: 38px; display: flex; align-items: center; gap: 7px; padding: 0 10px; border: 1px solid #dce6de; border-radius: 8px; outline: 0; background: #fff; color: #354b3b; font: inherit; font-size: 10px; }
+.biodiversity-database-search { flex: 1; }
+.biodiversity-database-search > div { color: #7a8a7d; }
+.biodiversity-database-search input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: #354b3b; font: inherit; font-size: 10px; }
+.biodiversity-database-table-picker select:focus,.biodiversity-database-search > div:focus-within { border-color: #80b18a; box-shadow: 0 0 0 3px #5ca7731b; }
+.biodiversity-database-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+.biodiversity-database-actions button { min-height: 38px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 10px; white-space: nowrap; font-size: 9px; }
+.biodiversity-database-actions button:disabled,.biodiversity-database-row-actions button:disabled { cursor: not-allowed; opacity: .55; }
+.biodiversity-database-table-caption { display: flex; align-items: baseline; gap: 8px; padding: 12px 15px 10px; color: #859087; font-size: 9px; }
+.biodiversity-database-table-caption strong { color: #304a36; font-size: 11px; }
+.biodiversity-database-message { display: flex; align-items: center; gap: 7px; margin: 0 14px 10px; padding: 9px 10px; border: 1px solid; border-radius: 7px; font-size: 9px; line-height: 1.5; }
+.biodiversity-database-message.error { border-color: #f0d8d1; background: #fff9f7; color: #995b4e; }
+.biodiversity-database-message.success { border-color: #d7e9da; background: #f6fbf6; color: #487d53; }
+.biodiversity-database-load-error { display: flex; align-items: center; gap: 9px; margin: 13px; padding: 13px; border: 1px solid #f0d8d1; border-radius: 8px; background: #fff9f7; color: #995b4e; font-size: 10px; }
+.biodiversity-database-empty { min-height: 150px; display: flex; align-items: center; justify-content: center; gap: 9px; color: #738177; font-size: 10px; }
+.biodiversity-database-grid-scroll { max-height: calc(100vh - 340px); min-height: 430px; overflow: auto; overscroll-behavior: contain; background: #fff; }
+.biodiversity-database-grid { width: max-content; min-width: 100%; border-collapse: separate; border-spacing: 0; white-space: nowrap; text-align: left; }
+.biodiversity-database-grid th { position: sticky; top: 0; z-index: 3; height: 40px; padding: 0 11px; border-right: 1px solid #e2e9e3; border-bottom: 1px solid #dce5dd; background: #f2f6f2; color: #607066; font-size: 9px; font-weight: 750; letter-spacing: 0; text-transform: none; }
+.biodiversity-database-sort { width: 100%; min-height: 39px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0; border: 0; background: transparent; color: inherit; text-align: left; font-size: inherit; font-weight: inherit; }
+.biodiversity-database-sort:hover { color: #276b40; }
+.biodiversity-database-sort svg { flex: 0 0 auto; color: #398152; }
+.database-sort-placeholder { color: #a3aea5; font-size: 12px; opacity: 0; }
+.biodiversity-database-grid th:hover .database-sort-placeholder { opacity: 1; }
+.biodiversity-database-grid td { max-width: 270px; height: 35px; padding: 6px 10px; border-right: 1px solid #edf1ed; border-bottom: 1px solid #e9eeea; overflow: hidden; text-overflow: ellipsis; color: #48574d; font-size: 10px; }
+.biodiversity-database-grid tbody tr:nth-child(even) td { background: #fafcfb; }
+.biodiversity-database-grid tbody tr:hover td { background: #f0f7f1; }
+.biodiversity-database-grid .biodiversity-database-actions-heading { position: sticky; right: 0; min-width: 145px; z-index: 4; background: #eef4ef; }
+.biodiversity-database-row-actions { position: sticky; right: 0; z-index: 2; min-width: 145px; white-space: nowrap; background: #fff; }
+.biodiversity-database-grid tbody tr:nth-child(even) .biodiversity-database-row-actions { background: #fafcfb; }
+.biodiversity-database-row-actions button { min-height: 25px; display: inline-flex; align-items: center; gap: 4px; margin-right: 4px; padding: 0 6px; border: 1px solid #e3eae4; border-radius: 5px; background: #fff; color: #52715a; cursor: pointer; font-size: 8px; font-weight: 700; }
+.biodiversity-database-row-actions .database-row-delete { color: #a05c50; }
+.biodiversity-database-row-actions .database-row-save { border-color: #cfe2d2; background: #f3faf4; color: #317247; }
+.biodiversity-database-row-actions .database-row-cancel { color: #728078; }
+.biodiversity-database-edit-row td { background: #f4faf5 !important; }
+.biodiversity-database-cell-input { width: 170px; min-width: 90px; height: 27px; padding: 4px 6px; border: 1px solid #cadbcf; border-radius: 4px; background: #fff; color: #334839; font-size: 9px; }
+.biodiversity-database-generated { color: #93a097; font-size: 9px; font-style: italic; }
+.required-mark { color: #bd755d; }
+.biodiversity-database-no-results { height: 100px !important; text-align: center; color: #849087 !important; }
+.biodiversity-database-footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 10px 14px; border-top: 1px solid #e8ede8; background: #fbfcfb; color: #849087; font-size: 9px; }
+.biodiversity-database-pagination { display: inline-flex; align-items: center; gap: 8px; color: #68786d; white-space: nowrap; }
+.biodiversity-database-pagination button { min-height: 27px; padding: 0 8px; border: 1px solid #e0e8e1; border-radius: 6px; background: #fff; color: #4d7256; cursor: pointer; font-size: 9px; font-weight: 700; }
+.biodiversity-database-pagination button:disabled { cursor: not-allowed; opacity: .45; }
+.database-export-spinner { animation: biodiversity-spin .7s linear infinite; }
+
+@media (max-width: 760px) {
+  .biodiversity-database-heading { align-items: flex-start; }
+  .biodiversity-database-counts { gap: 5px; }
+  .biodiversity-database-grid-scroll { min-height: 360px; max-height: calc(100vh - 390px); }
+  .biodiversity-database-actions { width: 100%; }
+}
+
+@media (max-width: 520px) {
+  .biodiversity-database-heading { flex-direction: column; }
+  .biodiversity-database-counts { width: 100%; }
+  .biodiversity-database-toolbar { align-items: stretch; }
+  .biodiversity-database-table-picker,.biodiversity-database-search { width: 100%; min-width: 0; }
+  .biodiversity-database-actions button { flex: 1; }
+  .biodiversity-database-footer { flex-direction: column; }
+}

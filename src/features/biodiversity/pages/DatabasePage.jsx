@@ -9,6 +9,7 @@ import {
   updateBiodiversityDatabaseRow,
 } from '../services/api';
 import { downloadExcelWorkbook } from '../utils/downloadExcelWorkbook';
+import './DatabasePage.css';
 
 const DEFAULT_TABLE = 'All_Species';
 const DATABASE_PAGE_SIZE = 100;
@@ -81,6 +82,7 @@ export default function DatabasePage() {
   const [actionError, setActionError] = useState('');
   const [notice, setNotice] = useState('');
   const [reloadKey, setReloadKey] = useState(0);
+  const [completedQueryKey, setCompletedQueryKey] = useState('');
 
   useEffect(() => {
     let isCurrent = true;
@@ -89,13 +91,19 @@ export default function DatabasePage() {
       .then(availableTables => {
         if (!isCurrent) return;
         setTables(availableTables);
-        if (!availableTables.length) setError('The database does not contain All_Species or Galle_Biodiversity.');
+        if (!availableTables.length) {
+          setError('The database does not contain All_Species or Galle_Biodiversity.');
+          setLoading(false);
+        }
         setTableName(current => availableTables.some(table => table.name === current)
           ? current
           : availableTables[0]?.name || '');
       })
       .catch(requestError => {
-        if (isCurrent) setError(requestError.response?.data?.message || 'Could not connect to the Biodiversity database.');
+        if (isCurrent) {
+          setError(requestError.response?.data?.message || 'Could not connect to the Biodiversity database.');
+          setLoading(false);
+        }
       });
 
     return () => { isCurrent = false; };
@@ -106,18 +114,14 @@ export default function DatabasePage() {
     return () => window.clearTimeout(timeout);
   }, [search]);
 
+  const databaseQueryKey = JSON.stringify([tableName, page, appliedSearch, sort.column, sort.direction, reloadKey]);
+  const hasActiveTable = tables.some(table => table.name === tableName);
+  const isTableLoading = loading || (hasActiveTable && completedQueryKey !== databaseQueryKey);
+
   useEffect(() => {
-    if (!tableName) {
-      setLoading(false);
-      return undefined;
-    }
+    if (!tableName || !hasActiveTable) return undefined;
 
     let isCurrent = true;
-    setLoading(true);
-    setError('');
-    setActionError('');
-    setEditing(null);
-    setNewRow(null);
 
     getBiodiversityDatabaseTable(tableName, {
       page,
@@ -133,10 +137,14 @@ export default function DatabasePage() {
           setError(requestError.response?.data?.message || 'Could not load this database table.');
         }
       })
-      .finally(() => { if (isCurrent) setLoading(false); });
+      .finally(() => {
+        if (!isCurrent) return;
+        setLoading(false);
+        setCompletedQueryKey(databaseQueryKey);
+      });
 
     return () => { isCurrent = false; };
-  }, [tableName, page, appliedSearch, sort, reloadKey]);
+  }, [tables, hasActiveTable, tableName, page, appliedSearch, sort, reloadKey, databaseQueryKey]);
 
   const columns = database?.columns || [];
   const rows = database?.rows || [];
@@ -155,6 +163,10 @@ export default function DatabasePage() {
   function updateSearch(value) {
     setSearch(value);
     setPage(1);
+    setError('');
+    setActionError('');
+    setEditing(null);
+    setNewRow(null);
   }
 
   function startEditing(row) {
@@ -257,6 +269,10 @@ export default function DatabasePage() {
 
   function changeSort(columnName) {
     setPage(1);
+    setError('');
+    setActionError('');
+    setEditing(null);
+    setNewRow(null);
     setSort(current => ({
       column: columnName,
       direction: current.column === columnName && current.direction === 'asc' ? 'desc' : 'asc',
@@ -278,7 +294,7 @@ export default function DatabasePage() {
     return displayValue(value);
   }
 
-  return <section className="biodiversity-database-page" aria-label="Biodiversity database">
+  return <section className="flex flex-col gap-[15px] pb-7" aria-label="Biodiversity database">
     <header className="biodiversity-database-heading">
       <div>
         <span className="biodiversity-database-eyebrow"><Database size={14} /> BIODIVERSITY DATA</span>
@@ -303,6 +319,9 @@ export default function DatabasePage() {
               setAppliedSearch('');
               setPage(1);
               setSort({ column: '', direction: 'asc' });
+              setError('');
+              setEditing(null);
+              setNewRow(null);
               setNotice('');
               setActionError('');
             }}
@@ -316,13 +335,13 @@ export default function DatabasePage() {
           <div><Search size={16} /><input value={search} onChange={event => updateSearch(event.target.value)} placeholder="Search this table…" /></div>
         </label>
         <div className="biodiversity-database-actions">
-          <button type="button" className="button-secondary" onClick={() => setReloadKey(current => current + 1)} disabled={loading || saving || !tableName || Boolean(editing || newRow)}>
+          <button type="button" className="button-secondary" onClick={() => { setError(''); setActionError(''); setReloadKey(current => current + 1); }} disabled={isTableLoading || saving || !tableName || Boolean(editing || newRow)}>
             <RefreshCw size={14} /> Refresh
           </button>
-          <button type="button" className="button-secondary" onClick={startAddRow} disabled={loading || saving || !database}>
+          <button type="button" className="button-secondary" onClick={startAddRow} disabled={isTableLoading || saving || !database}>
             <Plus size={15} /> Add row
           </button>
-          <button type="button" className="button-primary" onClick={downloadFullTable} disabled={!database || loading || !totalRows || exporting || Boolean(editing || newRow)}>
+          <button type="button" className="button-primary" onClick={downloadFullTable} disabled={!database || isTableLoading || !totalRows || exporting || Boolean(editing || newRow)}>
             {exporting ? <RefreshCw size={15} className="database-export-spinner" /> : <Download size={15} />}
             {exporting ? 'Preparing Excel…' : 'Download Excel'}
           </button>
@@ -337,7 +356,7 @@ export default function DatabasePage() {
       {notice && <div className="biodiversity-database-message success" role="status"><Check size={16} /> {notice}</div>}
       {error && <div className="biodiversity-database-load-error" role="alert"><AlertCircle size={18} /><span>{error}</span></div>}
 
-      {loading ? <div className="biodiversity-database-empty"><span className="analysis-spinner" /> Loading complete table…</div>
+      {isTableLoading ? <div className="biodiversity-database-empty"><span className="size-[18px] animate-spin rounded-full border-2 border-[#d9e8dc] border-t-[#398152]" /> Loading complete table…</div>
         : database && <>
           <div className="biodiversity-database-grid-scroll" role="region" aria-label={`${database.table.tableName} full database table`} tabIndex="0">
             <table className="biodiversity-database-grid">
@@ -387,9 +406,9 @@ export default function DatabasePage() {
           <footer className="biodiversity-database-footer">
             <span>Rows {firstVisibleRow.toLocaleString()}–{lastVisibleRow.toLocaleString()} of {totalRows.toLocaleString()}</span>
             <div className="biodiversity-database-pagination">
-              <button type="button" onClick={() => setPage(current => Math.max(1, current - 1))} disabled={page <= 1 || loading}>Previous</button>
+              <button type="button" onClick={() => setPage(current => Math.max(1, current - 1))} disabled={page <= 1 || isTableLoading || Boolean(editing || newRow)}>Previous</button>
               <span>Page {page.toLocaleString()} of {totalPages.toLocaleString()}</span>
-              <button type="button" onClick={() => setPage(current => Math.min(totalPages, current + 1))} disabled={page >= totalPages || loading}>Next</button>
+              <button type="button" onClick={() => setPage(current => Math.min(totalPages, current + 1))} disabled={page >= totalPages || isTableLoading || Boolean(editing || newRow)}>Next</button>
             </div>
             <span>100 rows per page · search covers every field · download includes the full table.</span>
           </footer>

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AlertCircle, CheckCircle2, Download, RefreshCw, TriangleAlert } from 'lucide-react';
 import AnalysisTable from '../components/AnalysisTable';
+import './TablesAnalysisPage.css';
 import { getBiodiversitySourceData } from '../services/api';
 import { getBiodiversityWarnings } from '../utils/dataQualityWarnings';
 import { downloadTableCsv } from '../utils/downloadTableCsv';
@@ -25,26 +26,39 @@ export default function TablesAnalysisPage() {
   const [selectedEstate, setSelectedEstate] = useState('');
   const [warningsOpen, setWarningsOpen] = useState(false);
 
+  const applySourceData = useCallback(data => {
+    setSource(data);
+    setSelectedYear(previous => {
+      if (data.years.includes(Number(previous))) return previous;
+      const preferredYear = data.years.includes(2025) ? 2025 : data.years.at(-1);
+      return preferredYear ? String(preferredYear) : '';
+    });
+    setSelectedEstate(previous => data.estates.includes(previous) ? previous : data.estates[0] || '');
+  }, []);
+
   const loadSource = useCallback(async () => {
     setLoading(true);
     setError('');
     try {
-      const data = await getBiodiversitySourceData();
-      setSource(data);
-      setSelectedYear(previous => {
-        if (data.years.includes(Number(previous))) return previous;
-        const preferredYear = data.years.includes(2025) ? 2025 : data.years.at(-1);
-        return preferredYear ? String(preferredYear) : '';
-      });
-      setSelectedEstate(previous => data.estates.includes(previous) ? previous : data.estates[0] || '');
+      applySourceData(await getBiodiversitySourceData());
     } catch (requestError) {
       setError(requestError.response?.data?.message || 'The biodiversity API is not responding. Start the backend and confirm the SQL tables are available.');
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [applySourceData]);
 
-  useEffect(() => { loadSource(); }, [loadSource]);
+  useEffect(() => {
+    let isCurrent = true;
+    getBiodiversitySourceData()
+      .then(data => { if (isCurrent) applySourceData(data); })
+      .catch(requestError => {
+        if (isCurrent) setError(requestError.response?.data?.message || 'The biodiversity API is not responding. Start the backend and confirm the SQL tables are available.');
+      })
+      .finally(() => { if (isCurrent) setLoading(false); });
+
+    return () => { isCurrent = false; };
+  }, [applySourceData]);
 
   const selectedTypeNeedsYear = YEAR_FILTERED_TABLE_TYPES.includes(tableType);
   const selectedTypeNeedsEstate = tableType === 'cumulative-estate';
@@ -62,8 +76,8 @@ export default function TablesAnalysisPage() {
     : 0;
   const warnings = getBiodiversityWarnings(source);
 
-  return <section className="biodiversity-analysis-page" aria-label="Biodiversity tables and analysis">
-      {loading && <div className="biodiversity-analysis-loading"><span className="analysis-spinner" /> Loading source tables…</div>}
+  return <section className="flex flex-col gap-4 pb-[30px]" aria-label="Biodiversity tables and analysis">
+      {loading && <div className="biodiversity-analysis-loading"><span className="size-[18px] animate-spin rounded-full border-2 border-[#d9e8dc] border-t-[#398152]" /> Loading source tables…</div>}
       {!loading && error && <ErrorNotice message={error} onRetry={loadSource} />}
 
       {!loading && source && <>

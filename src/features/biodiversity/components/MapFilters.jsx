@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { AlertCircle, EyeOff, Filter, Leaf, MapPin, RefreshCw, Search, X } from 'lucide-react';
+import { Filter, Leaf, MapPin, RefreshCw, Search, X } from 'lucide-react';
 import { GROUP_LABELS } from '../utils/mapLocations';
 
 export default function MapFilters({
@@ -13,8 +13,6 @@ export default function MapFilters({
   filtersActive,
   locationCount,
   speciesCount,
-  unmappedCount,
-  hiddenPolygonCount,
   loading,
   onSearchChange,
   onEstateChange,

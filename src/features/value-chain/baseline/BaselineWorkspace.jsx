@@ -5,13 +5,12 @@ import DatabasePage from './pages/DatabasePage';
 import QuestionnairePage from './pages/QuestionnairePage';
 import { getHealth, getTeaFarmerSchema, getTeaFarmersForMap } from './services/api';
 
-export default function BaselineWorkspace({ onBack }) {
+export default function BaselineWorkspace({ activePage, onNavigatePage, onBack }) {
   const [farmers, setFarmers] = useState([]);
   const [health, setHealth] = useState(null);
   const [schema, setSchema] = useState(null);
   const [district, setDistrict] = useState('All');
   const [search, setSearch] = useState('');
-  const [page, setPage] = useState('map');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -72,10 +71,10 @@ export default function BaselineWorkspace({ onBack }) {
 
   return (
     <div className="app-shell min-h-screen text-slate-800">
-      <BaselineHeader activePage={page} onNavigate={setPage} onBack={onBack} isOnline={Boolean(health)} />
+      <BaselineHeader activePage={activePage} onNavigate={onNavigatePage} onBack={onBack} isOnline={Boolean(health)} />
 
       <main className="page-content">
-        {page === 'map' && (
+        {activePage === 'map' && (
           <MapPage
             farmers={farmers}
             visibleFarmers={filteredFarmers}
@@ -89,7 +88,7 @@ export default function BaselineWorkspace({ onBack }) {
             onRefresh={loadData}
           />
         )}
-        {page === 'database' && (
+        {activePage === 'database' && (
           <DatabasePage
             allFarmers={farmers}
             district={district}
@@ -100,7 +99,7 @@ export default function BaselineWorkspace({ onBack }) {
             schema={schema}
           />
         )}
-        {page === 'questionnaire' && <QuestionnairePage schema={schema} onSaved={loadData} />}
+        {activePage === 'questionnaire' && <QuestionnairePage schema={schema} onSaved={loadData} />}
       </main>
     </div>
   );

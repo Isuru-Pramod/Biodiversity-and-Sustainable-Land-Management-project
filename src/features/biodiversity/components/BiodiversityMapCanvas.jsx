@@ -94,9 +94,11 @@ export default function BiodiversityMapCanvas({
   // Start with the clean district boundary view; street tiles remain an optional context layer.
   const [baseLayer, setBaseLayer] = useState('district');
   const selectedLocationIdRef = useRef(selectedLocationId);
-  selectedLocationIdRef.current = selectedLocationId;
   const onSelectLocationRef = useRef(onSelectLocation);
-  onSelectLocationRef.current = onSelectLocation;
+  useEffect(() => {
+    selectedLocationIdRef.current = selectedLocationId;
+    onSelectLocationRef.current = onSelectLocation;
+  }, [selectedLocationId, onSelectLocation]);
   const normalizedSpeciesQuery = searchQuery.trim().toLocaleLowerCase();
   const locationById = useMemo(() => new Map(locations.map(location => [location.id, location])), [locations]);
   const speciesColorScale = useMemo(() => createSpeciesColorScale(locations), [locations]);
@@ -179,7 +181,7 @@ export default function BiodiversityMapCanvas({
       </select>
     </label>
 
-    {loading && <div className="biodiversity-map-loading"><span className="analysis-spinner" /> Loading estate boundaries…</div>}
+    {loading && <div className="biodiversity-map-loading"><span className="size-[18px] animate-spin rounded-full border-2 border-[#d9e8dc] border-t-[#398152]" /> Loading estate boundaries…</div>}
     {!loading && !error && hasData && locations.length === 0 && <div className="biodiversity-map-empty-overlay">
       <MapPin size={21} />
       <strong>{boundaryFeatureCount ? 'No estates with matching species' : 'No estate polygons are available'}</strong>

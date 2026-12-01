@@ -36,7 +36,7 @@ export default function AnalysisTable({ model }) {
     }
   }
 
-  return <div className="biodiversity-table-scroll">
+  return <div className="biodiversity-table-scroll ">
     <table className={`biodiversity-analysis-table ${model.estateWise ? 'estate-summary-table' : ''}`}>
       <thead><TableHeaders columns={model.columns} columnGroups={model.columnGroups} /></thead>
       <tbody>

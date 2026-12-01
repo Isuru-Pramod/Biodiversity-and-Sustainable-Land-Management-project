@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { AlertCircle, CheckCircle2, ClipboardList, LoaderCircle, Search, ShieldCheck } from 'lucide-react';
 import PageHeading from '../components/PageHeading';
 import { createTeaFarmer } from '../services/api';
@@ -26,19 +26,20 @@ function groupByQuestion(fields) {
 }
 
 export default function QuestionnairePage({ schema, onSaved }) {
+  const formKey = `${schema?.profile || ''}|${schema?.fields?.map(field => field.key).join('\u001f') || ''}`;
+  return <QuestionnaireForm key={formKey} schema={schema} onSaved={onSaved} />;
+}
+
+function QuestionnaireForm({ schema, onSaved }) {
   const inputFields = useMemo(
     () => schema?.fields?.filter(field => field.input) || [],
     [schema],
   );
   const emptyForm = useMemo(() => createEmptyForm(inputFields), [inputFields]);
-  const [form, setForm] = useState({});
+  const [form, setForm] = useState(() => emptyForm);
   const [search, setSearch] = useState('');
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState(null);
-
-  useEffect(() => {
-    setForm(emptyForm);
-  }, [emptyForm]);
 
   const answeredCount = inputFields.filter(field =>
     form[field.key] !== undefined && String(form[field.key]).trim() !== ''

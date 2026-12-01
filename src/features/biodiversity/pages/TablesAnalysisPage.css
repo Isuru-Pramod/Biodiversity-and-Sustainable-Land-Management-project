@@ -1,0 +1,97 @@
+.biodiversity-analysis-page { display: flex; flex-direction: column; gap: 16px; padding-bottom: 30px; }
+.biodiversity-analysis-intro { display: flex; align-items: center; gap: 13px; padding: 15px 17px; border: 1px solid #deeadf; border-radius: 12px; background: linear-gradient(105deg,#f0f8f0,#fff 72%); box-shadow: 0 3px 12px #1d432007; }
+.biodiversity-analysis-intro-icon { width: 41px; height: 41px; display: grid; flex: 0 0 auto; place-items: center; border-radius: 12px; background: #e1f0e3; color: #357648; }
+.biodiversity-analysis-intro strong { color: #294333; font-size: 12px; font-weight: 750; }
+.biodiversity-analysis-intro p { margin: 4px 0 0; color: #748378; font-size: 10px; line-height: 1.55; }
+.biodiversity-source-badge { display: inline-flex; align-items: center; gap: 7px; margin-left: auto; padding: 7px 10px; border: 1px solid #d7e9d9; border-radius: 30px; background: #f8fcf8; color: #47744f; font-size: 9px; font-weight: 700; white-space: nowrap; }
+.biodiversity-source-badge span { width: 7px; height: 7px; border-radius: 50%; background: #53a366; box-shadow: 0 0 0 3px #53a36620; }
+.biodiversity-analysis-stats { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 10px; }
+.biodiversity-analysis-stats > div { min-height: 69px; display: flex; flex-direction: column; justify-content: center; gap: 5px; padding: 12px 14px; border: 1px solid #e5ece6; border-radius: 10px; background: #fff; box-shadow: 0 3px 9px #1d432007; }
+.biodiversity-analysis-stats span { color: #829087; font-size: 9px; font-weight: 600; }
+.biodiversity-analysis-stats strong { color: #2c4634; font-size: 18px; font-weight: 760; letter-spacing: -.4px; }
+.biodiversity-analysis-controls { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 10px; padding: 13px; border: 1px solid #e2eae3; border-radius: 11px; background: #fff; box-shadow: 0 3px 11px #1d432008; }
+.biodiversity-analysis-select { min-width: 150px; display: flex; flex-direction: column; gap: 6px; color: #718075; font-size: 9px; font-weight: 700; }
+.biodiversity-analysis-select.table-type-select { width: min(430px,100%); }
+.biodiversity-analysis-select select { width: 100%; min-width: 0; min-height: 38px; padding: 0 31px 0 10px; border: 1px solid #dce6de; border-radius: 8px; outline: 0; background-color: #fff; color: #354b3b; font: inherit; font-size: 10px; cursor: pointer; }
+.biodiversity-analysis-select select:focus { border-color: #79ad84; box-shadow: 0 0 0 3px #5ca7731b; }
+.analysis-refresh-button { min-height: 38px; margin-left: 0; padding-top: 0; padding-bottom: 0; font-size: 10px; cursor: pointer; }
+.biodiversity-analysis-loading { min-height: 130px; display: flex; align-items: center; justify-content: center; gap: 10px; border: 1px solid #e3eae4; border-radius: 12px; background: #fff; color: #738177; font-size: 11px; }
+.biodiversity-page-loading { min-height: 130px; display: flex; align-items: center; justify-content: center; gap: 10px; color: #738177; font-size: 11px; }
+.analysis-spinner { width: 18px; height: 18px; border: 2px solid #d9e8dc; border-top-color: #398152; border-radius: 50%; animation: biodiversity-spin .7s linear infinite; }
+@keyframes biodiversity-spin { to { transform: rotate(360deg); } }
+.biodiversity-analysis-error { display: flex; align-items: center; gap: 12px; padding: 15px; border: 1px solid #f0d9c9; border-radius: 10px; background: #fffaf6; color: #9d6743; }
+.biodiversity-analysis-error > div { flex: 1; }
+.biodiversity-analysis-error strong { font-size: 11px; }
+.biodiversity-analysis-error p { margin: 4px 0 0; color: #8a7668; font-size: 10px; line-height: 1.5; }
+.biodiversity-analysis-error .button-secondary { flex: 0 0 auto; cursor: pointer; }
+.biodiversity-warning-toggle { min-height: 38px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; margin-left: auto; padding: 0 11px; border: 1px solid #eed7ad; border-radius: 8px; background: #fffaf0; color: #946727; cursor: pointer; font-size: 10px; font-weight: 700; transition: border-color .16s ease,background .16s ease,box-shadow .16s ease; }
+.biodiversity-warning-toggle:hover,.biodiversity-warning-toggle[aria-expanded="true"] { border-color: #ddb76f; background: #fff5df; }
+.biodiversity-warning-toggle:focus-visible { outline: 3px solid #d5a24355; outline-offset: 2px; }
+.biodiversity-warning-toggle.no-warnings { border-color: #d9e8dc; background: #f6fbf6; color: #4c7d57; }
+.biodiversity-warning-toggle.no-warnings:hover,.biodiversity-warning-toggle.no-warnings[aria-expanded="true"] { border-color: #a9c9ae; background: #eff8f0; }
+.biodiversity-warning-count { min-width: 18px; height: 18px; display: grid; place-items: center; padding: 0 4px; border-radius: 20px; background: #f0d7a7; color: #74501b; font-size: 9px; font-weight: 800; }
+.biodiversity-warning-details { display: flex; flex-direction: column; gap: 8px; padding: 11px; border: 1px solid #efdfc1; border-radius: 10px; background: #fffcf6; animation: warning-disclose .16s ease-out both; }
+.biodiversity-warning-details.all-clear { border-color: #dceade; background: #f8fcf8; }
+@keyframes warning-disclose { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+.biodiversity-warning-item { display: flex; align-items: flex-start; gap: 9px; padding: 4px 3px; color: #896a38; }
+.biodiversity-warning-item > svg { flex: 0 0 auto; margin-top: 1px; }
+.biodiversity-warning-item strong { color: #745728; font-size: 10px; font-weight: 750; }
+.biodiversity-warning-item p { margin: 3px 0 0; color: #877a62; font-size: 9px; line-height: 1.55; }
+.biodiversity-warning-details.all-clear .biodiversity-warning-item { color: #4c7d57; }
+.biodiversity-warning-details.all-clear .biodiversity-warning-item strong { color: #3f6f49; }
+.biodiversity-warning-details.all-clear .biodiversity-warning-item p { color: #708575; }
+.biodiversity-analysis-help { margin: -7px 2px 0; color: #7e8a80; font-size: 9px; line-height: 1.5; }
+.biodiversity-generated-table-card { overflow: hidden; border: 1px solid #e1e9e2; border-radius: 13px; background: #fff; box-shadow: 0 5px 17px #1d43200a; }
+.biodiversity-generated-table-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 17px 18px; border-bottom: 1px solid #eaf0ea; background: linear-gradient(110deg,#fbfdfb,#f5faf5); }
+.analysis-card-eyebrow { color: #62906b; font-size: 8px; font-weight: 800; letter-spacing: 1.1px; }
+.biodiversity-generated-table-heading h2 { margin: 5px 0 0; color: #2b4032; font-size: 15px; font-weight: 750; letter-spacing: -.25px; }
+.biodiversity-generated-table-heading p { margin: 4px 0 0; color: #7f8b81; font-size: 9px; line-height: 1.45; }
+.analysis-download-button { min-height: 35px; flex: 0 0 auto; font-size: 10px; cursor: pointer; }
+.biodiversity-table-scroll { width: 100%; overflow: auto; }
+.biodiversity-analysis-table { width: 100%; border: 1px solid #000; border-collapse: collapse; color: #26352b; font-size: 12px; white-space: nowrap; }
+.biodiversity-analysis-table th { position: sticky; top: 0; z-index: 1; padding: 11px 12px; border: 1px solid #000; background: #1f4e78; color: #fff; text-align: left; font-size: 11px; font-weight: 750; }
+.biodiversity-analysis-table thead tr:first-child th { background: #1f4e78; color: #fff; }
+.biodiversity-analysis-table thead tr:nth-child(2) th { top: 40px; }
+.biodiversity-analysis-table tbody td { padding: 10px 12px; border: 1px solid #000; background: #fff; }
+.biodiversity-analysis-table tbody tr:nth-child(even) td { background: #fcfdfc; }
+.biodiversity-analysis-table tbody tr:hover td { background: #f4faf4; }
+.biodiversity-analysis-table .numeric-cell { text-align: right; font-variant-numeric: tabular-nums; }
+.biodiversity-analysis-table .taxa-cell { color: #3a4e3f; font-weight: 600; }
+.biodiversity-analysis-table .estate-name-cell { min-width: 120px; vertical-align: middle; font-weight: 750; }
+.biodiversity-analysis-table .emphasis-cell { color: #2d6840; font-weight: 750; }
+.biodiversity-analysis-table tr.subtotal td { border: 1px solid #000; background: #d9eaf7; color: #17365d; font-weight: 750; }
+.biodiversity-analysis-table tr.total td { border: 1px solid #000; background: #9fc5e8; color: #102f4a; font-weight: 800; }
+.biodiversity-analysis-table tbody tr.highlighted-total-row td { background: #9fc5e8 !important; color: #102f4a !important; font-weight: 800; }
+.biodiversity-analysis-table.estate-summary-table tbody tr:nth-child(even) td,
+.biodiversity-analysis-table.estate-summary-table tbody tr:hover td,
+.biodiversity-analysis-table.estate-summary-table tbody tr.subtotal td,
+.biodiversity-analysis-table.estate-summary-table tbody tr.total td { background: #fff; color: #26352b; }
+.biodiversity-analysis-table.estate-summary-table tbody tr.subtotal td { font-weight: 700; }
+.biodiversity-analysis-table.estate-summary-table tbody tr.total td { font-weight: 800; }
+.biodiversity-analysis-table tr.estate-start:not(:first-child) td { border-top: 2px solid #000; }
+.biodiversity-analysis-table .analysis-no-results { padding: 24px; color: #8a968c; text-align: center; }
+.biodiversity-analysis-footnote { margin: 0; padding: 10px 14px; border-top: 1px solid #edf1ed; color: #78867c; font-size: 9px; line-height: 1.55; }
+.biodiversity-source-note { margin: 0; padding: 0 2px; color: #849087; font-size: 9px; line-height: 1.6; }
+.biodiversity-source-note strong { color: #66776b; font-weight: 650; }
+
+@media (max-width: 780px) {
+  .biodiversity-analysis-stats { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .biodiversity-analysis-controls { align-items: stretch; }
+  .biodiversity-analysis-select { flex: 1 1 160px; }
+  .biodiversity-analysis-select.table-type-select { flex: 1 1 100%; }
+  .biodiversity-warning-toggle { margin-left: 0; }
+  .analysis-refresh-button { margin-left: 0; }
+}
+
+@media (max-width: 540px) {
+  .biodiversity-analysis-intro { align-items: flex-start; flex-wrap: wrap; padding: 13px; }
+  .biodiversity-analysis-intro > div { flex: 1 1 calc(100% - 55px); }
+  .biodiversity-source-badge { margin-left: 54px; }
+  .biodiversity-analysis-stats > div { min-height: 63px; padding: 10px; }
+  .biodiversity-analysis-stats strong { font-size: 16px; }
+  .biodiversity-generated-table-heading { align-items: flex-start; flex-direction: column; padding: 14px; }
+  .biodiversity-analysis-error { align-items: flex-start; flex-wrap: wrap; }
+  .biodiversity-analysis-error .button-secondary { margin-left: 30px; }
+  .biodiversity-analysis-table { font-size: 11px; }
+  .biodiversity-analysis-table th,.biodiversity-analysis-table tbody td { padding: 8px; }
+}
