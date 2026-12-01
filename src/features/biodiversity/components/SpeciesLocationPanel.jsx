@@ -10,6 +10,18 @@ const CONSERVATION_STATUSES = [
   { code: 'DD', label: 'Data deficient' },
 ];
 
+const GROUP_SPECIES_TITLES = {
+  dragonflies: 'Dragonfly species',
+  butterflies: 'Butterfly species',
+  'freshwater fish': 'Freshwater fish species',
+  amphibians: 'Amphibian species',
+  reptiles: 'Reptile species',
+  birds: 'Bird species',
+  mammals: 'Mammal species',
+  plants: 'Plant species',
+  unmatched: 'Unclassified species',
+};
+
 function getStatusCode(value) {
   const status = String(value ?? '').trim().toLocaleUpperCase();
   const abbreviation = status.match(/^(CR|EN|VU|NT|DD)(?:\b|\s|\()/);
@@ -67,25 +79,39 @@ function ConservationStatusChart({ species }) {
   </section>;
 }
 
-function SpeciesNameList({ species }) {
+function SpeciesNameList({ species, selectedGroup }) {
   const sortedSpecies = useMemo(() => [...species].sort((left, right) => {
     const leftName = left.scientificName || left.englishName || '';
     const rightName = right.scientificName || right.englishName || '';
     return leftName.localeCompare(rightName, undefined, { sensitivity: 'base' });
   }), [species]);
+  const title = GROUP_SPECIES_TITLES[selectedGroup] || 'All species';
 
-  return <section className="biodiversity-selected-species" aria-label="Species in selected estate">
+  return <section className="biodiversity-selected-species" aria-label={`${title} in selected estate`}>
     <div className="biodiversity-analysis-heading">
       <div>
-        <h3>All species</h3>
-        <p> {species.length.toLocaleString()} species · all years</p>
+        <h3>{title}</h3>
+        <p>{species.length.toLocaleString()} species · all years</p>
       </div>
     </div>
-    <div className="biodiversity-selected-species-list" role="list">
+    <div className="biodiversity-selected-species-list">
       {sortedSpecies.length
-        ? sortedSpecies.map(item => <div className="biodiversity-selected-species-name" role="listitem" key={item.key}>
-          {item.scientificName || item.englishName || 'Species name unavailable'}
-        </div>)
+        ? <table className="biodiversity-selected-species-table">
+          <thead>
+            <tr>
+              <th scope="col">Genus</th>
+              <th scope="col">Species</th>
+              <th scope="col">Subspecies</th>
+            </tr>
+          </thead>
+          <tbody>
+            {sortedSpecies.map(item => <tr key={item.key}>
+              <td><i>{item.genus || '—'}</i></td>
+              <td><i>{item.species || '—'}</i></td>
+              <td>{item.subspecies.length ? item.subspecies.join(', ') : '—'}</td>
+            </tr>)}
+          </tbody>
+        </table>
         : <p className="biodiversity-empty-species-list">No species records are linked to this estate.</p>}
     </div>
   </section>;
@@ -152,6 +178,7 @@ function SpeciesSearchPanel({ query, species, onClearSearch }) {
 export default function SpeciesLocationPanel({
   location,
   locationCount,
+  selectedGroup,
   searchQuery,
   searchedSpecies,
   onClearSelection,
@@ -189,7 +216,7 @@ export default function SpeciesLocationPanel({
     </div>
     <div className="biodiversity-selected-analysis">
       <ConservationStatusChart species={location.species} />
-      <SpeciesNameList species={location.species} />
+      <SpeciesNameList species={location.species} selectedGroup={selectedGroup} />
     </div>
   </aside>;
 }

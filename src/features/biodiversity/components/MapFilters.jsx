@@ -9,6 +9,7 @@ export default function MapFilters({
   speciesSuggestions,
   selectedEstate,
   selectedGroup,
+  filtersDisabled,
   filtersActive,
   locationCount,
   speciesCount,
@@ -49,14 +50,14 @@ export default function MapFilters({
       </label>
       <label>
         <span>Estate</span>
-        <select value={selectedEstate} onChange={event => onEstateChange(event.target.value)}>
+        <select disabled={filtersDisabled} value={selectedEstate} onChange={event => onEstateChange(event.target.value)}>
           <option>All estates</option>
           {estates.map(estate => <option key={estate.code} value={estate.code}>{estate.name}</option>)}
         </select>
       </label>
       <label>
         <span>Taxonomic group</span>
-        <select value={selectedGroup} onChange={event => onGroupChange(event.target.value)}>
+        <select disabled={filtersDisabled} value={selectedGroup} onChange={event => onGroupChange(event.target.value)}>
           <option>All groups</option>
           {groups.map(group => <option key={group} value={group}>{GROUP_LABELS[group]}</option>)}
         </select>

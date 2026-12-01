@@ -3,14 +3,16 @@ import { Layers, MapPin } from 'lucide-react';
 import L from 'leaflet';
 import { GeoJSON, MapContainer, TileLayer, ZoomControl, useMap } from 'react-leaflet';
 
-function FitPolygonBounds({ estateFeatures, districtFeatures }) {
+function FitPolygonBounds({ estateFeatures, districtFeatures, focusedLocationId }) {
   const map = useMap();
   const featureCollection = useMemo(() => ({
     type: 'FeatureCollection',
-    features: estateFeatures.length
-      ? estateFeatures.map(location => location.feature)
-      : districtFeatures,
-  }), [estateFeatures, districtFeatures]);
+    features: focusedLocationId
+      ? estateFeatures.filter(location => location.id === focusedLocationId).map(location => location.feature)
+      : estateFeatures.length
+        ? estateFeatures.map(location => location.feature)
+        : districtFeatures,
+  }), [estateFeatures, districtFeatures, focusedLocationId]);
 
   useEffect(() => {
     const bounds = L.geoJSON(featureCollection).getBounds();
@@ -82,6 +84,7 @@ export default function BiodiversityMapCanvas({
   districtFeatures,
   boundaryFeatureCount,
   selectedLocationId,
+  focusedLocationId,
   onSelectLocation,
   searchQuery,
   loading,
@@ -92,6 +95,8 @@ export default function BiodiversityMapCanvas({
   const [baseLayer, setBaseLayer] = useState('district');
   const selectedLocationIdRef = useRef(selectedLocationId);
   selectedLocationIdRef.current = selectedLocationId;
+  const onSelectLocationRef = useRef(onSelectLocation);
+  onSelectLocationRef.current = onSelectLocation;
   const normalizedSpeciesQuery = searchQuery.trim().toLocaleLowerCase();
   const locationById = useMemo(() => new Map(locations.map(location => [location.id, location])), [locations]);
   const speciesColorScale = useMemo(() => createSpeciesColorScale(locations), [locations]);
@@ -143,7 +148,11 @@ export default function BiodiversityMapCanvas({
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />}
       <ZoomControl position="bottomright" />
-      <FitPolygonBounds estateFeatures={locations} districtFeatures={districtFeatures} />
+      <FitPolygonBounds
+        estateFeatures={locations}
+        districtFeatures={districtFeatures}
+        focusedLocationId={focusedLocationId}
+      />
       {districtFeatures.length > 0 && <GeoJSON
         data={districtFeatureCollection}
         interactive={false}
@@ -152,7 +161,12 @@ export default function BiodiversityMapCanvas({
       {locations.length > 0 && <GeoJSON
         data={estateFeatureCollection}
         style={styleEstate}
-        onEachFeature={(feature, layer) => EstateTooltip(feature, layer, onSelectLocation, selectedLocationIdRef)}
+        onEachFeature={(feature, layer) => EstateTooltip(
+          feature,
+          layer,
+          locationId => onSelectLocationRef.current(locationId),
+          selectedLocationIdRef,
+        )}
       />}
     </MapContainer>
 

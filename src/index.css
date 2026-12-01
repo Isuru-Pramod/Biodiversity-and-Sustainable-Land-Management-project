@@ -619,6 +619,7 @@ textarea.form-control { min-height: 75px; resize: vertical; }
 .biodiversity-map-filter-controls input,.biodiversity-map-filter-controls select { width: 100%; min-width: 0; height: 38px; padding: 0 10px; border: 1px solid #dce6de; border-radius: 8px; outline: none; background: #fff; color: #354b3b; font: inherit; font-size: 10px; }
 .biodiversity-map-filter-controls select { cursor: pointer; }
 .biodiversity-map-filter-controls input:focus,.biodiversity-map-filter-controls select:focus { border-color: #80b18a; box-shadow: 0 0 0 3px #5ca77318; }
+.biodiversity-map-filter-controls select:disabled { border-color: #e3e8e4; background: #eff2ef; color: #98a29b; cursor: not-allowed; opacity: .85; }
 .biodiversity-map-search > div { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 10px; border: 1px solid #dce6de; border-radius: 8px; background: #fff; color: #829187; }
 .biodiversity-map-search > div:focus-within { border-color: #80b18a; box-shadow: 0 0 0 3px #5ca77318; }
 .biodiversity-map-search input { height: 36px; padding: 0; border: 0; outline: 0; box-shadow: none !important; background: transparent; }
@@ -697,9 +698,13 @@ textarea.form-control { min-height: 75px; resize: vertical; }
 .status-bar.status-nt { background: #d3bd45; }
 .status-bar.status-dd { background: #788b9a; }
 .biodiversity-status-count { color: #42584a; font-size: 9px; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
-.biodiversity-selected-species-list { min-height: 0; flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 2px 7px; border: 1px solid #e8eee9; border-radius: 7px; background: #fff; scrollbar-gutter: stable; }
-.biodiversity-selected-species-name { padding: 7px 3px; border-bottom: 1px solid #edf1ed; color: #435648; font-size: 12px; line-height: 1.35; overflow-wrap: anywhere; }
-.biodiversity-selected-species-name:last-child { border-bottom: 0; }
+.biodiversity-selected-species-list { min-height: 0; flex: 1; overflow: auto; overscroll-behavior: contain; border: 1px solid #e8eee9; border-radius: 7px; background: #fff; scrollbar-gutter: stable; }
+.biodiversity-selected-species-table { width: 100%; border-collapse: collapse; table-layout: fixed; text-align: left; }
+.biodiversity-selected-species-table th,.biodiversity-selected-species-table td { padding: 6px; border: 1px solid #e6ece7; color: #435648; font-size: 8px; line-height: 1.35; vertical-align: top; overflow-wrap: anywhere; }
+.biodiversity-selected-species-table th { position: sticky; top: 0; z-index: 1; background: #f0f5f1; color: #425b48; font-size: 8px; font-weight: 750; }
+.biodiversity-selected-species-table th:nth-child(1),.biodiversity-selected-species-table th:nth-child(2) { width: 26%; }
+.biodiversity-selected-species-table th:nth-child(3) { width: 48%; }
+.biodiversity-selected-species-table tbody tr:hover td { background: #f7faf7; }
 .biodiversity-empty-species-list { margin: 9px 2px; color: #7b887e; font-size: 9px; line-height: 1.5; }
 .biodiversity-species-search-results { min-height: 0; flex: 1; display: flex; flex-direction: column; gap: 9px; overflow-y: auto; overscroll-behavior: contain; padding: 11px; scrollbar-gutter: stable;}
 .biodiversity-species-search-card { padding: 11px; border: 1px solid #e2ebe3; border-radius: 9px; background: #fff; box-shadow: 0 2px 7px #1b3c2008; }

@@ -27,6 +27,8 @@ function groupSpecies(records) {
     if (!speciesByKey.has(key)) {
       speciesByKey.set(key, {
         key,
+        genus: record.genus || '',
+        species: record.species || '',
         scientificName: record.scientificName || [record.genus, record.species].filter(Boolean).join(' '),
         subspecies: new Set(),
         englishName: record.englishName,

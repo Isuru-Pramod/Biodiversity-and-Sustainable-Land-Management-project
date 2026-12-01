@@ -19,6 +19,7 @@ export default function MapPage() {
   const [selectedEstate, setSelectedEstate] = useState(ALL_ESTATES);
   const [selectedGroup, setSelectedGroup] = useState(ALL_GROUPS);
   const [selectedLocationId, setSelectedLocationId] = useState(null);
+  const [focusedLocationId, setFocusedLocationId] = useState(null);
 
   const loadSource = useCallback(async () => {
     setLoading(true);
@@ -66,10 +67,6 @@ export default function MapPage() {
     }))
     .sort((left, right) => left.name.localeCompare(right.name, undefined, { sensitivity: 'base' })),
   [candidateLocations]);
-
-  const filteredRecords = useMemo(() => recordsMatchingGroup.filter(record => (
-    selectedEstate === ALL_ESTATES || normalizeEstateCode(record.estateCode) === selectedEstate
-  )), [recordsMatchingGroup, selectedEstate]);
 
   const searchedSpecies = useMemo(() => {
     const query = search.trim().toLocaleLowerCase();
@@ -124,24 +121,16 @@ export default function MapPage() {
     })).sort((left, right) => left.scientificName.localeCompare(right.scientificName, undefined, { sensitivity: 'base' }));
   }, [source, search, selectedGroup, selectedEstate]);
 
-  const estateLocations = useMemo(
-    () => makeEstateLocations(filteredRecords, source?.estateFeatures || []),
-    [filteredRecords, source],
-  );
-  // The selected-estate report always summarizes its full record history, even when map filters are active.
-  const allEstateLocations = useMemo(
-    () => makeEstateLocations(source?.observations || [], source?.estateFeatures || []),
-    [source],
-  );
   const populatedLocations = useMemo(
-    () => estateLocations.filter(location => location.species.length > 0),
-    [estateLocations],
+    () => candidateLocations.filter(location => location.species.length > 0),
+    [candidateLocations],
   );
-  const hiddenEmptyPolygonCount = estateLocations.length - populatedLocations.length;
-  const matchedRecordCount = estateLocations.reduce((sum, location) => sum + location.recordCount, 0);
-  const distinctSpeciesCount = new Set(estateLocations.flatMap(location => location.species.map(species => species.key))).size;
-  const recordsWithoutEstateMatch = filteredRecords.length - matchedRecordCount;
-  const selectedLocation = allEstateLocations.find(location => location.id === selectedLocationId) || null;
+  const hiddenEmptyPolygonCount = candidateLocations.length - populatedLocations.length;
+  const matchedRecordCount = candidateLocations.reduce((sum, location) => sum + location.recordCount, 0);
+  const distinctSpeciesCount = new Set(candidateLocations.flatMap(location => location.species.map(species => species.key))).size;
+  const recordsWithoutEstateMatch = recordsMatchingGroup.length - matchedRecordCount;
+  // Candidate locations follow the active taxonomic-group filter across all survey years.
+  const selectedLocation = candidateLocations.find(location => location.id === selectedLocationId) || null;
   const filtersActive = search.trim() || selectedEstate !== ALL_ESTATES || selectedGroup !== ALL_GROUPS;
 
   // Keep the estate selector aligned with polygons that still contain species under the active filters.
@@ -149,13 +138,15 @@ export default function MapPage() {
     if (selectedEstate !== ALL_ESTATES && !estates.some(estate => estate.code === selectedEstate)) {
       setSelectedEstate(ALL_ESTATES);
       setSelectedLocationId(null);
+      setFocusedLocationId(null);
     }
   }, [estates, selectedEstate]);
 
-  // If filters remove the active estate from the map, clear its details panel as well.
+  // If a taxonomic-group change hides the active estate, clear its details panel.
   useEffect(() => {
     if (selectedLocationId && !populatedLocations.some(location => location.id === selectedLocationId)) {
       setSelectedLocationId(null);
+      setFocusedLocationId(null);
     }
   }, [populatedLocations, selectedLocationId]);
 
@@ -164,25 +155,50 @@ export default function MapPage() {
     setSelectedEstate(ALL_ESTATES);
     setSelectedGroup(ALL_GROUPS);
     setSelectedLocationId(null);
+    setFocusedLocationId(null);
   }
 
   function handleEstateChange(estateCode) {
+    // Choosing an estate leaves species-search mode and returns the panel to estate analysis.
+    setSearch('');
     setSelectedEstate(estateCode);
     if (estateCode === ALL_ESTATES) {
       setSelectedLocationId(null);
+      setFocusedLocationId(null);
       return;
     }
 
     const estate = candidateLocations.find(location => normalizeEstateCode(location.estateCode) === estateCode);
     setSelectedLocationId(estate?.id || null);
+    setFocusedLocationId(estate?.id || null);
+  }
+
+  function handleSearchChange(value) {
+    setSearch(value);
+    if (value.trim()) {
+      setSelectedEstate(ALL_ESTATES);
+      setSelectedGroup(ALL_GROUPS);
+      setSelectedLocationId(null);
+      setFocusedLocationId(null);
+    }
   }
 
   function handleMapLocationSelect(locationId) {
     setSelectedLocationId(locationId);
-    if (!locationId) return;
+    if (!locationId) {
+      setSelectedEstate(ALL_ESTATES);
+      setFocusedLocationId(null);
+      return;
+    }
 
+    // Map clicks change the selected estate without zooming away from the surrounding polygons.
+    setFocusedLocationId(null);
     const estate = populatedLocations.find(location => location.id === locationId);
     const estateCode = normalizeEstateCode(estate?.estateCode);
+    if (search.trim()) {
+      setSearch('');
+      setSelectedGroup(ALL_GROUPS);
+    }
     if (estateCode) setSelectedEstate(estateCode);
   }
 
@@ -200,6 +216,7 @@ export default function MapPage() {
           districtFeatures={source.districtFeatures || []}
           boundaryFeatureCount={source.estateFeatures?.length || 0}
           selectedLocationId={selectedLocationId}
+          focusedLocationId={focusedLocationId}
           onSelectLocation={handleMapLocationSelect}
           searchQuery={search}
           loading={loading}
@@ -214,13 +231,14 @@ export default function MapPage() {
             speciesSuggestions={speciesSuggestions}
             selectedEstate={selectedEstate}
             selectedGroup={selectedGroup}
+            filtersDisabled={Boolean(search.trim())}
             filtersActive={filtersActive}
             locationCount={populatedLocations.length}
             speciesCount={distinctSpeciesCount}
             unmappedCount={recordsWithoutEstateMatch}
             hiddenPolygonCount={hiddenEmptyPolygonCount}
             loading={loading}
-            onSearchChange={setSearch}
+            onSearchChange={handleSearchChange}
             onEstateChange={handleEstateChange}
             onGroupChange={setSelectedGroup}
             onClear={clearFilters}
@@ -229,6 +247,7 @@ export default function MapPage() {
           <SpeciesLocationPanel
             location={selectedLocation}
             locationCount={populatedLocations.length}
+            selectedGroup={selectedGroup}
             searchQuery={search}
             searchedSpecies={searchedSpecies}
             onClearSelection={() => setSelectedLocationId(null)}
